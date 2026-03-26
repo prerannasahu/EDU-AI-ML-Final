@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edu AI ML Exam</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+    <div class="page-shell">
+        <nav class="navbar">
+            <a href="index.html" class="brand">Edu AI ML</a>
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="dashboard.html">Dashboard</a></li>
+                <li><a href="create-question.html">Practice</a></li>
+                <li><a href="exam.html">Exam</a></li>
+                <li><a href="progress.html">Progress</a></li>
+            </ul>
+        </nav>
+
+        <section class="section-block">
+            <div class="section-heading">
+                <span class="eyebrow">Exam center</span>
+                <h1>ML exam section.</h1>
+                <p>Type or upload answers.</p>
+            </div>
+            <div class="tabs">
+                <button class="tab-btn active" type="button" onclick="showExamTab(event, 'typed-exam')">Type Answer</button>
+                <button class="tab-btn" type="button" onclick="showExamTab(event, 'upload-exam')">Upload Handwritten Answer</button>
+            </div>
+
+            <div id="typed-exam" class="tab-content active">
+                <div class="form-card">
+                    <div class="form-grid single-grid">
+                        <div>
+                            <label for="typed-question">Subjective Question</label>
+                            <textarea id="typed-question" rows="4">Explain the difference between supervised learning and unsupervised learning with one example each.</textarea>
+                        </div>
+                        <div>
+                            <label for="typed-answer">Write your answer</label>
+                            <textarea id="typed-answer" rows="10" placeholder="Type your answer here..."></textarea>
+                        </div>
+                    </div>
+                    <button class="generate-btn full-btn" type="button">Evaluate Typed Answer</button>
+                </div>
+            </div>
+
+            <div id="upload-exam" class="tab-content">
+                <div class="form-card">
+                    <div class="form-grid">
+                        <div>
+                            <label for="upload-question">Question reference</label>
+                            <input id="upload-question" type="text" placeholder="Question number or topic">
+                        </div>
+                        <div>
+                            <label for="upload-file">Upload JPG / PNG / PDF</label>
+                            <input id="upload-file" type="file" accept=".jpg,.jpeg,.png,.pdf">
+                        </div>
+                    </div>
+                    <button class="generate-btn full-btn" type="button">Upload for Evaluation</button>
+                </div>
+            </div>
+        </section>
+
+        <section class="section-block">
+            <div class="feature-grid">
+                <article class="feature-card">
+                    <h3>Answer Review</h3>
+                    <p>See the right answer.</p>
+                </article>
+                <article class="feature-card">
+                    <h3>Mistake Breakdown</h3>
+                    <p>See what went wrong.</p>
+                </article>
+                <article class="feature-card">
+                    <h3>Upload Path</h3>
+                    <p>Upload image or PDF.</p>
+                </article>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        function showExamTab(event, tabId) {
+            document.querySelectorAll('.tab-content').forEach(function(tab) {
+                tab.classList.remove('active');
+            });
+
+            document.querySelectorAll('.tab-btn').forEach(function(btn) {
+                btn.classList.remove('active');
+            });
+
+            document.getElementById(tabId).classList.add('active');
+            event.currentTarget.classList.add('active');
+        }
+    </script>
+</body>
+</html>

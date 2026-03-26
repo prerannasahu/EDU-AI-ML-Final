@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edu AI ML Login</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+    <div class="page-shell">
+        <nav class="navbar">
+            <a href="index.html" class="brand">Edu AI ML</a>
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="dashboard.html">Dashboard</a></li>
+                <li><a href="chatbot.html">Chat</a></li>
+            </ul>
+        </nav>
+
+        <section class="section-block login-shell">
+            <div class="form-card centered-card">
+                <span class="eyebrow">Student Login</span>
+                <h1 class="compact-title">Welcome</h1>
+                <p class="compact-copy">Enter your details and continue.</p>
+
+                <div class="form-grid single-grid">
+                    <div>
+                        <label for="student-name">Name</label>
+                        <input id="student-name" type="text" placeholder="Your name">
+                    </div>
+                    <div>
+                        <label for="student-email">Email</label>
+                        <input id="student-email" type="email" placeholder="student@example.com">
+                    </div>
+                    <div>
+                        <label for="student-otp">OTP</label>
+                        <div class="input-inline">
+                            <input id="student-otp" type="text" placeholder="Enter OTP">
+                            <button id="sendOtpButton" class="secondary-btn small-btn" type="button">Send OTP</button>
+                        </div>
+                    </div>
+                    <div>
+                        <label for="student-level">Level</label>
+                        <select id="student-level">
+                            <option>UG</option>
+                            <option>PG</option>
+                            <option>BTech</option>
+                            <option>MTech</option>
+                        </select>
+                    </div>
+                </div>
+
+                <p id="loginStatus" class="status-text" aria-live="polite"></p>
+                <button id="verifyButton" class="generate-btn full-btn" type="button">Continue</button>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        const nameInput = document.getElementById("student-name");
+        const emailInput = document.getElementById("student-email");
+        const otpInput = document.getElementById("student-otp");
+        const levelInput = document.getElementById("student-level");
+        const sendOtpButton = document.getElementById("sendOtpButton");
+        const verifyButton = document.getElementById("verifyButton");
+        const statusText = document.getElementById("loginStatus");
+
+        function setStatus(message, tone) {
+            statusText.textContent = message;
+            statusText.className = "status-text" + (tone ? " " + tone : "");
+        }
+
+        async function postJson(url, payload) {
+            const response = await fetch(url, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(payload)
+            });
+
+            const data = await response.json();
+            if (!response.ok) {
+                throw new Error(data.message || "Request failed.");
+            }
+            return data;
+        }
+
+        sendOtpButton.addEventListener("click", async function() {
+            const email = emailInput.value.trim();
+
+            if (!email) {
+                setStatus("Enter your email first.", "error-text");
+                return;
+            }
+
+            sendOtpButton.disabled = true;
+            setStatus("Sending OTP...", "muted-text");
+
+            try {
+                const data = await postJson("/api/send-otp", { email: email });
+                if (data.delivery === "development" && data.devOtp) {
+                    setStatus(data.message + " Development OTP: " + data.devOtp + " Open Setup to connect Gmail.", "success-text");
+                } else {
+                    setStatus(data.message + " Check your Gmail inbox.", "success-text");
+                }
+            } catch (error) {
+                setStatus(error.message, "error-text");
+            } finally {
+                sendOtpButton.disabled = false;
+            }
+        });
+
+        verifyButton.addEventListener("click", async function() {
+            const payload = {
+                name: nameInput.value.trim(),
+                email: emailInput.value.trim(),
+                otp: otpInput.value.trim(),
+                level: levelInput.value
+            };
+
+            verifyButton.disabled = true;
+            setStatus("Checking login...", "muted-text");
+
+            try {
+                const data = await postJson("/api/verify-otp", payload);
+                localStorage.setItem("eduAiStudent", JSON.stringify(data.student));
+                setStatus("Login successful. Opening dashboard...", "success-text");
+                window.setTimeout(function() {
+                    window.location.href = "dashboard.html";
+                }, 700);
+            } catch (error) {
+                setStatus(error.message, "error-text");
+            } finally {
+                verifyButton.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>

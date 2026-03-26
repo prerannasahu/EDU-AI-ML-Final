@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edu AI ML Chatbot</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+    <div class="page-shell">
+        <nav class="navbar">
+            <a href="index.html" class="brand">Edu AI ML</a>
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="dashboard.html">Dashboard</a></li>
+                <li><a href="syllabus.html">Syllabus</a></li>
+                <li><a href="chatbot.html">Chatbot</a></li>
+                <li><a href="setup.html">Setup</a></li>
+                <li><a href="create-question.html">Practice</a></li>
+            </ul>
+        </nav>
+
+        <section class="section-block chatbot-layout">
+            <div class="chatbot-sidebar">
+                <div class="feature-card">
+                    <span class="eyebrow">Machine learning study modes</span>
+                    <h2>Learn ML like a conversation, not a hard textbook.</h2>
+                    <p>Ask, save, and revise quickly.</p>
+                    <div class="hero-badges compact-badges">
+                        <span class="hero-badge">✦ Ask</span>
+                        <span class="hero-badge">☰ Save</span>
+                        <span class="hero-badge">✓ Revise</span>
+                    </div>
+                </div>
+
+                <div class="feature-card">
+                    <span class="card-kicker">Suggested prompts</span>
+                    <div class="prompt-list">
+                        <button class="prompt-chip" type="button">Explain machine learning from scratch for UG level.</button>
+                        <button class="prompt-chip" type="button">What is the difference between regression and classification?</button>
+                        <button class="prompt-chip" type="button">Give me important points to remember about decision trees.</button>
+                        <button class="prompt-chip" type="button">Summarize overfitting and underfitting for exam preparation.</button>
+                    </div>
+                </div>
+
+                <div class="feature-card">
+                    <span class="card-kicker">Bookmarks and highlights</span>
+                    <div class="mini-stack">
+                        <div class="mini-row">
+                            <strong>Saved bookmark</strong>
+                            <span>Supervised vs unsupervised</span>
+                        </div>
+                        <div class="mini-row">
+                            <strong>Highlighted point</strong>
+                            <span>Overfitting learns noise.</span>
+                        </div>
+                        <div class="mini-row">
+                            <strong>Revision card</strong>
+                            <span>Confusion matrix basics</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="chatbot-panel">
+                <div class="chatbot-header">
+                    <div>
+                        <span class="eyebrow">Edu AI ML assistant</span>
+                        <h1>✦ ML Learning Chatbot</h1>
+                    </div>
+                    <span id="chatStatusBadge" class="status-pill">AI chat</span>
+                </div>
+
+                <div id="chatMessages" class="chat-window">
+                    <div class="message-row ai-row">
+                        <div class="message-avatar">AI</div>
+                        <div class="message-bubble ai-message">
+                            Hello! ✦ I can teach machine learning from scratch, simplify theory, and support your exam preparation.
+                        </div>
+                    </div>
+                    <div class="message-row ai-row">
+                        <div class="message-avatar">AI</div>
+                        <div class="message-bubble ai-message">
+                            Ask doubts, summaries, formulas, or revision notes.
+                        </div>
+                    </div>
+                </div>
+
+                <form id="chatForm" class="chat-input-bar">
+                    <input id="chatInput" type="text" placeholder="Ask your machine learning doubt here..." autocomplete="off">
+                    <button class="generate-btn" type="submit">Send</button>
+                </form>
+                <p id="chatStatusText" class="status-text" aria-live="polite"></p>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        const input = document.getElementById("chatInput");
+        const form = document.getElementById("chatForm");
+        const messages = document.getElementById("chatMessages");
+        const promptButtons = document.querySelectorAll(".prompt-chip");
+        const chatStatusText = document.getElementById("chatStatusText");
+        const chatStatusBadge = document.getElementById("chatStatusBadge");
+        const savedStudent = localStorage.getItem("eduAiStudent");
+        const conversation = [
+            {
+                role: "assistant",
+                content: "Hello! I can teach machine learning from scratch, simplify theory, and support your exam preparation."
+            },
+            {
+                role: "assistant",
+                content: "Ask for explanation, formula help, algorithm difference, summary, or an ML revision note."
+            }
+        ];
+
+        let studentLevel = "";
+        if (savedStudent) {
+            try {
+                const student = JSON.parse(savedStudent);
+                studentLevel = student.level || "";
+                if (student.level) {
+                    chatStatusBadge.textContent = student.level + " mode";
+                }
+            } catch (error) {
+                console.error("Failed to load student profile", error);
+            }
+        }
+
+        function setStatus(message, tone) {
+            chatStatusText.textContent = message;
+            chatStatusText.className = "status-text" + (tone ? " " + tone : "");
+        }
+
+        async function loadConfigStatus() {
+            try {
+                const response = await fetch("/api/config-status");
+                const data = await response.json();
+                if (!response.ok) {
+                    return;
+                }
+
+                if (data.openaiConfigured) {
+                    chatStatusBadge.textContent = data.chatModel + " ready";
+                } else {
+                    chatStatusBadge.textContent = "Setup needed";
+                    setStatus("Open Setup and add your OpenAI API key to enable real chat.", "error-text");
+                }
+            } catch (error) {
+                setStatus("Could not read backend setup status.", "error-text");
+            }
+        }
+
+        function appendMessage(role, text) {
+            const row = document.createElement("div");
+            row.className = "message-row " + (role === "user" ? "user-row" : "ai-row");
+
+            const avatar = document.createElement("div");
+            avatar.className = "message-avatar";
+            avatar.textContent = role === "user" ? "You" : "AI";
+
+            const bubble = document.createElement("div");
+            bubble.className = "message-bubble " + (role === "user" ? "user-message" : "ai-message");
+            bubble.textContent = text;
+
+            row.appendChild(avatar);
+            row.appendChild(bubble);
+            messages.appendChild(row);
+            messages.scrollTop = messages.scrollHeight;
+        }
+
+        async function getAiReply() {
+            const response = await fetch("/api/chat", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    messages: conversation,
+                    level: studentLevel
+                })
+            });
+
+            const data = await response.json();
+            if (!response.ok) {
+                throw new Error(data.details || data.message || "Chat request failed.");
+            }
+            return data.answer;
+        }
+
+        async function submitPrompt(text) {
+            const cleanText = text.trim();
+
+            if (!cleanText) {
+                return;
+            }
+
+            appendMessage("user", cleanText);
+            conversation.push({
+                role: "user",
+                content: cleanText
+            });
+            input.value = "";
+            setStatus("Thinking...", "muted-text");
+
+            try {
+                const answer = await getAiReply();
+                appendMessage("ai", answer);
+                conversation.push({
+                    role: "assistant",
+                    content: answer
+                });
+                setStatus("", "");
+            } catch (error) {
+                appendMessage("ai", "I could not reach the real AI service right now.");
+                setStatus(error.message, "error-text");
+            }
+        }
+
+        form.addEventListener("submit", async function(event) {
+            event.preventDefault();
+            await submitPrompt(input.value);
+        });
+
+        promptButtons.forEach(function(button) {
+            button.addEventListener("click", async function() {
+                input.value = button.textContent;
+                await submitPrompt(button.textContent);
+            });
+        });
+
+        loadConfigStatus();
+    </script>
+</body>
+</html>

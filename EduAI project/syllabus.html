@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edu AI ML Syllabus</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+    <div class="page-shell">
+        <nav class="navbar">
+            <a href="index.html" class="brand">Edu AI ML</a>
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="dashboard.html">Dashboard</a></li>
+                <li><a href="syllabus.html">Syllabus</a></li>
+                <li><a href="chatbot.html">Chatbot</a></li>
+                <li><a href="exam.html">Exam</a></li>
+            </ul>
+        </nav>
+
+        <section class="section-block">
+            <div class="section-heading">
+                <span class="eyebrow">ML syllabus</span>
+                <h1 id="syllabusHeading">ML syllabus</h1>
+                <p id="syllabusSubtext">Default track plus custom option.</p>
+            </div>
+
+            <div class="syllabus-toolbar">
+                <div class="level-pill-group">
+                    <span class="hero-badge" id="currentLevelBadge">UG</span>
+                    <span class="hero-badge" id="modeBadge">Default</span>
+                </div>
+                <div class="input-inline toolbar-inline">
+                    <select id="levelSwitcher">
+                        <option>UG</option>
+                        <option>PG</option>
+                        <option>BTech</option>
+                        <option>MTech</option>
+                    </select>
+                    <button id="loadLevelButton" class="secondary-btn small-btn" type="button">Load</button>
+                </div>
+            </div>
+
+            <div id="syllabusGrid" class="feature-grid syllabus-grid"></div>
+        </section>
+
+        <section class="section-block split-layout">
+            <div class="form-card">
+                <h2 class="form-title">Custom syllabus</h2>
+                <div class="form-grid single-grid">
+                    <div>
+                        <label for="custom-title">Title</label>
+                        <input id="custom-title" type="text" placeholder="My college ML syllabus">
+                    </div>
+                    <div>
+                        <label for="custom-syllabus">Syllabus text</label>
+                        <textarea id="custom-syllabus" rows="10" placeholder="Paste your syllabus here..."></textarea>
+                    </div>
+                </div>
+                <p id="syllabusStatus" class="status-text" aria-live="polite"></p>
+                <div class="hero-actions">
+                    <button id="saveSyllabusButton" class="generate-btn" type="button">Save Custom</button>
+                    <button id="resetSyllabusButton" class="secondary-btn" type="button">Use Default</button>
+                </div>
+            </div>
+
+            <div class="feature-card">
+                <span class="card-kicker">Video section</span>
+                <div class="video-list">
+                    <a class="video-card" href="https://www.youtube.com/results?search_query=machine+learning+for+beginners" target="_blank" rel="noreferrer">
+                        <strong>ML for Beginners</strong>
+                        <span>Start from zero.</span>
+                    </a>
+                    <a class="video-card" href="https://www.youtube.com/results?search_query=supervised+learning+explained" target="_blank" rel="noreferrer">
+                        <strong>Supervised Learning</strong>
+                        <span>Simple explanation.</span>
+                    </a>
+                    <a class="video-card" href="https://www.youtube.com/results?search_query=regression+and+classification+machine+learning" target="_blank" rel="noreferrer">
+                        <strong>Regression and Classification</strong>
+                        <span>Core ML topics.</span>
+                    </a>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        const savedStudent = localStorage.getItem("eduAiStudent");
+        const syllabusGrid = document.getElementById("syllabusGrid");
+        const syllabusHeading = document.getElementById("syllabusHeading");
+        const syllabusSubtext = document.getElementById("syllabusSubtext");
+        const currentLevelBadge = document.getElementById("currentLevelBadge");
+        const modeBadge = document.getElementById("modeBadge");
+        const levelSwitcher = document.getElementById("levelSwitcher");
+        const loadLevelButton = document.getElementById("loadLevelButton");
+        const customTitle = document.getElementById("custom-title");
+        const customSyllabus = document.getElementById("custom-syllabus");
+        const saveSyllabusButton = document.getElementById("saveSyllabusButton");
+        const resetSyllabusButton = document.getElementById("resetSyllabusButton");
+        const syllabusStatus = document.getElementById("syllabusStatus");
+
+        let currentLevel = "UG";
+        let studentEmail = "";
+
+        if (savedStudent) {
+            try {
+                const student = JSON.parse(savedStudent);
+                currentLevel = student.level || "UG";
+                studentEmail = student.email || "";
+            } catch (error) {
+                console.error("Could not read student profile", error);
+            }
+        }
+
+        levelSwitcher.value = currentLevel;
+
+        function setStatus(message, tone) {
+            syllabusStatus.textContent = message;
+            syllabusStatus.className = "status-text" + (tone ? " " + tone : "");
+        }
+
+        function renderDefaultModules(modules) {
+            syllabusGrid.innerHTML = "";
+
+            modules.forEach(function(module) {
+                const card = document.createElement("article");
+                card.className = "feature-card";
+
+                const title = document.createElement("h3");
+                title.textContent = module.title;
+
+                const summary = document.createElement("p");
+                summary.textContent = module.summary;
+
+                const list = document.createElement("ul");
+                list.className = "topic-list";
+
+                module.topics.forEach(function(topic) {
+                    const item = document.createElement("li");
+                    const slug = topic.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+                    const link = document.createElement("a");
+                    link.href = "topic.html?slug=" + encodeURIComponent(slug);
+                    link.className = "topic-link";
+                    link.textContent = topic;
+                    item.appendChild(link);
+                    list.appendChild(item);
+                });
+
+                const notesLabel = document.createElement("p");
+                notesLabel.className = "notes-label";
+                notesLabel.textContent = "Study notes";
+
+                const notesList = document.createElement("ul");
+                notesList.className = "note-list";
+
+                (module.notes || []).forEach(function(note) {
+                    const item = document.createElement("li");
+                    item.textContent = note;
+                    notesList.appendChild(item);
+                });
+
+                card.appendChild(title);
+                card.appendChild(summary);
+                card.appendChild(list);
+                card.appendChild(notesLabel);
+                card.appendChild(notesList);
+                syllabusGrid.appendChild(card);
+            });
+        }
+
+        function renderSyllabus(syllabus) {
+            currentLevel = syllabus.level;
+            levelSwitcher.value = syllabus.level;
+            currentLevelBadge.textContent = syllabus.level;
+            syllabusHeading.textContent = syllabus.level + " ML syllabus";
+            syllabusSubtext.textContent = syllabus.usingCustom ? "Custom syllabus active." : "Default syllabus active.";
+            modeBadge.textContent = syllabus.usingCustom ? "Custom" : "Default";
+            customTitle.value = syllabus.customTitle || "";
+            customSyllabus.value = syllabus.customText || "";
+            renderDefaultModules(syllabus.defaultModules);
+        }
+
+        async function fetchSyllabus(level) {
+            const emailQuery = studentEmail ? "&email=" + encodeURIComponent(studentEmail) : "";
+            const response = await fetch("/api/syllabus?level=" + encodeURIComponent(level) + emailQuery);
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.message || "Could not load syllabus.");
+            }
+
+            renderSyllabus(data.syllabus);
+        }
+
+        loadLevelButton.addEventListener("click", async function() {
+            setStatus("Loading syllabus...", "muted-text");
+            try {
+                await fetchSyllabus(levelSwitcher.value);
+                setStatus("", "");
+            } catch (error) {
+                setStatus(error.message, "error-text");
+            }
+        });
+
+        saveSyllabusButton.addEventListener("click", async function() {
+            if (!studentEmail) {
+                setStatus("Login first to save custom syllabus.", "error-text");
+                return;
+            }
+
+            setStatus("Saving custom syllabus...", "muted-text");
+
+            try {
+                const response = await fetch("/api/save-syllabus", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        email: studentEmail,
+                        level: currentLevel,
+                        customTitle: customTitle.value.trim(),
+                        customText: customSyllabus.value.trim()
+                    })
+                });
+
+                const data = await response.json();
+                if (!response.ok) {
+                    throw new Error(data.message || "Could not save syllabus.");
+                }
+
+                renderSyllabus(data.syllabus);
+                setStatus(data.message, "success-text");
+            } catch (error) {
+                setStatus(error.message, "error-text");
+            }
+        });
+
+        resetSyllabusButton.addEventListener("click", async function() {
+            if (!studentEmail) {
+                customTitle.value = "";
+                customSyllabus.value = "";
+                setStatus("Login first to store your own syllabus.", "error-text");
+                return;
+            }
+
+            setStatus("Switching to default syllabus...", "muted-text");
+
+            try {
+                const response = await fetch("/api/reset-syllabus", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        email: studentEmail,
+                        level: currentLevel
+                    })
+                });
+
+                const data = await response.json();
+                if (!response.ok) {
+                    throw new Error(data.message || "Could not reset syllabus.");
+                }
+
+                renderSyllabus(data.syllabus);
+                setStatus(data.message, "success-text");
+            } catch (error) {
+                setStatus(error.message, "error-text");
+            }
+        });
+
+        fetchSyllabus(currentLevel).catch(function(error) {
+            setStatus(error.message, "error-text");
+        });
+    </script>
+</body>
+</html>

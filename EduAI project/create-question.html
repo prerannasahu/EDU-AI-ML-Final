@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edu AI ML Practice Questions</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+    <div class="page-shell">
+        <nav class="navbar">
+            <a href="index.html" class="brand">Edu AI ML</a>
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="dashboard.html">Dashboard</a></li>
+                <li><a href="chatbot.html">Chatbot</a></li>
+                <li><a href="create-question.html">Practice</a></li>
+                <li><a href="exam.html">Exam</a></li>
+            </ul>
+        </nav>
+
+        <section class="section-block practice-hero">
+            <div class="section-heading">
+                <span class="eyebrow">Machine learning practice</span>
+                <h1>Generate and attempt questions.</h1>
+                <p>Choose your settings and start practice instantly.</p>
+            </div>
+
+            <div class="tabs">
+                <button class="tab-btn active" type="button" onclick="showTab(event, 'mcq')">Objective Test</button>
+                <button class="tab-btn" type="button" onclick="showTab(event, 'subjective')">Subjective Test</button>
+            </div>
+
+            <div id="mcq" class="tab-content active">
+                <div class="form-card">
+                    <div class="form-grid">
+                        <div>
+                            <label for="mcq-subject">Subject</label>
+                            <input id="mcq-subject" type="text" value="Machine Learning">
+                        </div>
+                        <div>
+                            <label for="mcq-topic">Topic</label>
+                            <input id="mcq-topic" type="text" placeholder="Linear Regression">
+                        </div>
+                        <div>
+                            <label for="mcq-level">Level</label>
+                            <select id="mcq-level">
+                                <option>UG</option>
+                                <option>PG</option>
+                                <option>BTech</option>
+                                <option>MTech</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="mcq-difficulty">Difficulty</label>
+                            <select id="mcq-difficulty">
+                                <option>Easy</option>
+                                <option>Medium</option>
+                                <option>Hard</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="mcq-count">Question Count</label>
+                            <input id="mcq-count" type="number" value="5" min="1" max="10">
+                        </div>
+                        <div>
+                            <label for="mcq-goal">Goal</label>
+                            <select id="mcq-goal">
+                                <option>Chapter Revision</option>
+                                <option>Weak Topic Practice</option>
+                                <option>Mock Preparation</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="mcq-timer">Timer</label>
+                            <select id="mcq-timer">
+                                <option value="0">No Timer</option>
+                                <option value="5">5 Minutes</option>
+                                <option value="10">10 Minutes</option>
+                                <option value="15">15 Minutes</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="mcq-shuffle-questions">Question Order</label>
+                            <select id="mcq-shuffle-questions">
+                                <option value="off">Keep Order</option>
+                                <option value="on">Shuffle Questions</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="mcq-shuffle-options">Option Order</label>
+                            <select id="mcq-shuffle-options">
+                                <option value="off">Keep Order</option>
+                                <option value="on">Shuffle Options</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="hero-actions">
+                        <button id="generateMcqButton" class="generate-btn" type="button">Generate Objective Test</button>
+                        <button id="submitMcqButton" class="secondary-btn" type="button">Submit Answers</button>
+                        <button id="saveTestButton" class="secondary-btn" type="button">Save Test</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="subjective" class="tab-content">
+                <div class="form-card">
+                    <div class="form-grid">
+                        <div>
+                            <label for="sub-topic">Topic</label>
+                            <input id="sub-topic" type="text" placeholder="Decision Trees">
+                        </div>
+                        <div>
+                            <label for="sub-level">Level</label>
+                            <select id="sub-level">
+                                <option>UG</option>
+                                <option>PG</option>
+                                <option>BTech</option>
+                                <option>MTech</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="sub-style">Question Style</label>
+                            <select id="sub-style">
+                                <option>2 Mark</option>
+                                <option>5 Mark</option>
+                                <option>10 Mark</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="sub-difficulty">Difficulty</label>
+                            <select id="sub-difficulty">
+                                <option>Easy</option>
+                                <option>Medium</option>
+                                <option>Hard</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="sub-focus">Answer Focus</label>
+                            <select id="sub-focus">
+                                <option>Conceptual Explanation</option>
+                                <option>Mathematical Intuition</option>
+                                <option>Real World Example</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="sub-count">Question Count</label>
+                            <input id="sub-count" type="number" value="4" min="1" max="10">
+                        </div>
+                    </div>
+                    <button id="generateSubjectiveButton" class="generate-btn" type="button">Generate Subjective Test</button>
+                </div>
+            </div>
+        </section>
+
+        <section class="section-block">
+            <div class="practice-meta">
+                <p id="questionStatus" class="status-text" aria-live="polite"></p>
+                <div class="badge-row">
+                    <div id="timerBadge" class="hero-badge">Timer: Off</div>
+                    <div id="attemptBadge" class="hero-badge">Attempt: 0 answered</div>
+                </div>
+            </div>
+            <div id="savedTestPanel" class="feature-card saved-test-panel hidden-panel">
+                <div class="saved-test-copy">
+                    <h3>Saved Test</h3>
+                    <p id="savedTestText">No saved test yet.</p>
+                </div>
+                <button id="loadSavedTestButton" class="secondary-btn" type="button">Open Saved Test</button>
+            </div>
+            <div id="questionResults" class="result-stack"></div>
+            <div id="scorePanel" class="feature-card score-panel hidden-panel">
+                <h3>Your Score</h3>
+                <p id="scoreText">0 / 0</p>
+                <p id="scoreDetail" class="score-detail">Submit a test to see your result.</p>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        const optionLetters = ["A", "B", "C", "D", "E", "F"];
+        const questionStatus = document.getElementById("questionStatus");
+        const questionResults = document.getElementById("questionResults");
+        const timerBadge = document.getElementById("timerBadge");
+        const attemptBadge = document.getElementById("attemptBadge");
+        const scorePanel = document.getElementById("scorePanel");
+        const scoreText = document.getElementById("scoreText");
+        const scoreDetail = document.getElementById("scoreDetail");
+        const savedTestPanel = document.getElementById("savedTestPanel");
+        const savedTestText = document.getElementById("savedTestText");
+
+        let currentObjectiveResult = null;
+        let selectedAnswers = {};
+        let timerInterval = null;
+        let remainingSeconds = 0;
+        let objectiveSubmitted = false;
+
+        function setStatus(message, tone) {
+            questionStatus.textContent = message;
+            questionStatus.className = "status-text" + (tone ? " " + tone : "");
+        }
+
+        function showTab(event, tabId) {
+            document.querySelectorAll(".tab-content").forEach(function(tab) {
+                tab.classList.remove("active");
+            });
+
+            document.querySelectorAll(".tab-btn").forEach(function(btn) {
+                btn.classList.remove("active");
+            });
+
+            document.getElementById(tabId).classList.add("active");
+            event.currentTarget.classList.add("active");
+        }
+
+        function formatTime(totalSeconds) {
+            const minutes = Math.floor(totalSeconds / 60);
+            const seconds = totalSeconds % 60;
+            return minutes + ":" + String(seconds).padStart(2, "0");
+        }
+
+        function stopTimer() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+            timerBadge.textContent = "Timer: Off";
+        }
+
+        function shuffleList(items) {
+            const copy = items.slice();
+            for (let index = copy.length - 1; index > 0; index -= 1) {
+                const swapIndex = Math.floor(Math.random() * (index + 1));
+                const current = copy[index];
+                copy[index] = copy[swapIndex];
+                copy[swapIndex] = current;
+            }
+            return copy;
+        }
+
+        function answeredCount() {
+            return Object.keys(selectedAnswers).length;
+        }
+
+        function updateAttemptBadge() {
+            const total = currentObjectiveResult && currentObjectiveResult.questions
+                ? currentObjectiveResult.questions.length
+                : 0;
+            attemptBadge.textContent = "Attempt: " + answeredCount() + " / " + total + " answered";
+        }
+
+        function resetObjectiveState() {
+            selectedAnswers = {};
+            objectiveSubmitted = false;
+            scorePanel.classList.add("hidden-panel");
+            scoreText.textContent = "0 / 0";
+            scoreDetail.textContent = "Submit a test to see your result.";
+            updateAttemptBadge();
+        }
+
+        function normalizeObjectiveResult(result, options) {
+            const normalized = {
+                questionType: "objective",
+                questions: (result.questions || []).map(function(question) {
+                    const nextQuestion = {
+                        question: question.question,
+                        options: Array.isArray(question.options) ? question.options.slice() : [],
+                        answer: question.answer
+                    };
+
+                    if (options.shuffleOptions) {
+                        nextQuestion.options = shuffleList(nextQuestion.options);
+                    }
+
+                    return nextQuestion;
+                })
+            };
+
+            if (options.shuffleQuestions) {
+                normalized.questions = shuffleList(normalized.questions);
+            }
+
+            return normalized;
+        }
+
+        function startTimer(minutes) {
+            stopTimer();
+
+            if (!minutes || minutes <= 0) {
+                return;
+            }
+
+            remainingSeconds = minutes * 60;
+            timerBadge.textContent = "Timer: " + formatTime(remainingSeconds);
+
+            timerInterval = setInterval(function() {
+                remainingSeconds -= 1;
+                timerBadge.textContent = "Timer: " + formatTime(Math.max(remainingSeconds, 0));
+
+                if (remainingSeconds <= 0) {
+                    stopTimer();
+                    submitObjectiveAnswers();
+                    setStatus("Time is over. Test submitted automatically.", "error-text");
+                }
+            }, 1000);
+        }
+
+        function renderResults(result) {
+            questionResults.innerHTML = "";
+            if (result.questionType !== "objective") {
+                scorePanel.classList.add("hidden-panel");
+            }
+
+            (result.questions || []).forEach(function(question, index) {
+                const card = document.createElement("article");
+                card.className = "feature-card result-card";
+                card.dataset.questionIndex = String(index);
+
+                const title = document.createElement("h3");
+                title.textContent = "Q" + (index + 1) + ". " + question.question;
+                card.appendChild(title);
+
+                if (result.questionType === "objective") {
+                    const list = document.createElement("div");
+                    list.className = "option-stack";
+
+                    (question.options || []).forEach(function(option) {
+                        const button = document.createElement("button");
+                        button.type = "button";
+                        button.className = "option-btn";
+                        button.textContent = (optionLetters[list.children.length] || "-") + ". " + option;
+                        button.addEventListener("click", function() {
+                            if (objectiveSubmitted) {
+                                return;
+                            }
+                            selectedAnswers[index] = option;
+                            list.querySelectorAll(".option-btn").forEach(function(btn) {
+                                btn.classList.remove("selected-option");
+                            });
+                            button.classList.add("selected-option");
+                            updateAttemptBadge();
+                        });
+                        list.appendChild(button);
+                    });
+
+                    card.appendChild(list);
+
+                    const review = document.createElement("div");
+                    review.className = "review-box hidden-panel";
+                    review.id = "review-" + index;
+                    card.appendChild(review);
+                } else {
+                    const guide = document.createElement("p");
+                    guide.className = "answer-line";
+                    guide.textContent = "Answer guide: " + (question.answerGuide || "");
+                    card.appendChild(guide);
+                }
+
+                questionResults.appendChild(card);
+            });
+
+            updateAttemptBadge();
+        }
+
+        function renderSavedTestPanel() {
+            const raw = localStorage.getItem("eduAiSavedPracticeTest");
+            if (!raw) {
+                savedTestPanel.classList.add("hidden-panel");
+                return;
+            }
+
+            try {
+                const saved = JSON.parse(raw);
+                const total = saved.result && saved.result.questions ? saved.result.questions.length : 0;
+                const when = saved.savedAt ? new Date(saved.savedAt) : null;
+                const stamp = when ? when.toLocaleString() : "Recently";
+                savedTestText.textContent = total + " questions saved on " + stamp + ".";
+                savedTestPanel.classList.remove("hidden-panel");
+            } catch (error) {
+                localStorage.removeItem("eduAiSavedPracticeTest");
+                savedTestPanel.classList.add("hidden-panel");
+            }
+        }
+
+        function showObjectiveReview(score, total) {
+            (currentObjectiveResult.questions || []).forEach(function(question, index) {
+                const review = document.getElementById("review-" + index);
+                if (!review) {
+                    return;
+                }
+
+                const selected = selectedAnswers[index];
+                const isCorrect = selected === question.answer;
+                review.classList.remove("hidden-panel");
+                review.classList.toggle("correct-review", Boolean(selected) && isCorrect);
+                review.classList.toggle("wrong-review", Boolean(selected) && !isCorrect);
+                review.classList.toggle("missed-review", !selected);
+
+                if (!selected) {
+                    review.textContent = "Not answered. Correct answer: " + question.answer;
+                    return;
+                }
+
+                if (isCorrect) {
+                    review.textContent = "Correct. Answer: " + question.answer;
+                    return;
+                }
+
+                review.textContent = "Your answer: " + selected + " | Correct answer: " + question.answer;
+            });
+
+            scoreText.textContent = score + " / " + total;
+            scoreDetail.textContent = score === total
+                ? "Excellent work. You answered every question correctly."
+                : "Review the marked answers and retry weak areas.";
+        }
+
+        function loadSavedTest() {
+            const raw = localStorage.getItem("eduAiSavedPracticeTest");
+            if (!raw) {
+                setStatus("No saved test found.", "error-text");
+                return;
+            }
+
+            try {
+                const saved = JSON.parse(raw);
+                if (!saved.result || saved.result.questionType !== "objective") {
+                    throw new Error("Saved test is not valid.");
+                }
+
+                currentObjectiveResult = saved.result;
+                stopTimer();
+                resetObjectiveState();
+                renderResults(saved.result);
+                setStatus("Saved test opened.", "success-text");
+            } catch (error) {
+                localStorage.removeItem("eduAiSavedPracticeTest");
+                renderSavedTestPanel();
+                setStatus("Saved test could not be opened.", "error-text");
+            }
+        }
+
+        async function postJson(url, payload) {
+            const response = await fetch(url, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(payload)
+            });
+
+            const data = await response.json();
+            if (!response.ok) {
+                throw new Error(data.details || data.message || "Request failed.");
+            }
+            return data;
+        }
+
+        function saveCurrentTest() {
+            if (!currentObjectiveResult) {
+                setStatus("Generate a test first.", "error-text");
+                return;
+            }
+
+            localStorage.setItem("eduAiSavedPracticeTest", JSON.stringify({
+                savedAt: Date.now(),
+                result: currentObjectiveResult
+            }));
+            setStatus("Test saved in this browser.", "success-text");
+            renderSavedTestPanel();
+        }
+
+        function submitObjectiveAnswers() {
+            if (!currentObjectiveResult || currentObjectiveResult.questionType !== "objective") {
+                setStatus("Generate an objective test first.", "error-text");
+                return;
+            }
+
+            if (objectiveSubmitted) {
+                setStatus("This test is already submitted.", "muted-text");
+                return;
+            }
+
+            let score = 0;
+            (currentObjectiveResult.questions || []).forEach(function(question, index) {
+                if (selectedAnswers[index] === question.answer) {
+                    score += 1;
+                }
+            });
+
+            objectiveSubmitted = true;
+            questionResults.querySelectorAll(".option-btn").forEach(function(button) {
+                button.disabled = true;
+            });
+            scorePanel.classList.remove("hidden-panel");
+            stopTimer();
+            showObjectiveReview(score, currentObjectiveResult.questions.length);
+            setStatus("Objective test submitted.", "success-text");
+        }
+
+        async function generateObjective() {
+            setStatus("Generating objective questions...", "muted-text");
+            stopTimer();
+            try {
+                const data = await postJson("/api/generate-questions", {
+                    questionType: "objective",
+                    subject: document.getElementById("mcq-subject").value.trim(),
+                    topic: document.getElementById("mcq-topic").value.trim(),
+                    level: document.getElementById("mcq-level").value,
+                    difficulty: document.getElementById("mcq-difficulty").value,
+                    count: document.getElementById("mcq-count").value,
+                    goal: document.getElementById("mcq-goal").value
+                });
+
+                currentObjectiveResult = normalizeObjectiveResult(data.result, {
+                    shuffleQuestions: document.getElementById("mcq-shuffle-questions").value === "on",
+                    shuffleOptions: document.getElementById("mcq-shuffle-options").value === "on"
+                });
+
+                resetObjectiveState();
+                renderResults(currentObjectiveResult);
+                startTimer(Number(document.getElementById("mcq-timer").value));
+                setStatus(data.result.notice || "Objective questions ready.", "success-text");
+            } catch (error) {
+                setStatus(error.message, "error-text");
+            }
+        }
+
+        async function generateSubjective() {
+            stopTimer();
+            currentObjectiveResult = null;
+            resetObjectiveState();
+            setStatus("Generating subjective questions...", "muted-text");
+            try {
+                const data = await postJson("/api/generate-questions", {
+                    questionType: "subjective",
+                    subject: "Machine Learning",
+                    topic: document.getElementById("sub-topic").value.trim(),
+                    level: document.getElementById("sub-level").value,
+                    difficulty: document.getElementById("sub-difficulty").value,
+                    count: document.getElementById("sub-count").value,
+                    focus: document.getElementById("sub-focus").value + ", " + document.getElementById("sub-style").value
+                });
+                renderResults(data.result);
+                setStatus(data.result.notice || "Subjective questions ready.", "success-text");
+            } catch (error) {
+                setStatus(error.message, "error-text");
+            }
+        }
+
+        document.getElementById("generateMcqButton").addEventListener("click", generateObjective);
+        document.getElementById("generateSubjectiveButton").addEventListener("click", generateSubjective);
+        document.getElementById("submitMcqButton").addEventListener("click", submitObjectiveAnswers);
+        document.getElementById("saveTestButton").addEventListener("click", saveCurrentTest);
+        document.getElementById("loadSavedTestButton").addEventListener("click", loadSavedTest);
+
+        renderSavedTestPanel();
+        updateAttemptBadge();
+    </script>
+</body>
+</html>

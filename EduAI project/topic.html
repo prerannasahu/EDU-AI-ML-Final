@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edu AI ML Topic Notes</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+    <div class="page-shell">
+        <nav class="navbar">
+            <a href="index.html" class="brand">Edu AI ML</a>
+            <ul class="nav-links">
+                <li><a href="dashboard.html">Dashboard</a></li>
+                <li><a href="syllabus.html">Syllabus</a></li>
+                <li><a href="chatbot.html">Chatbot</a></li>
+                <li><a href="topic.html">Topic Notes</a></li>
+            </ul>
+        </nav>
+
+        <section class="section-block">
+            <div class="section-heading">
+                <span class="eyebrow" id="topicCategory">Topic</span>
+                <div class="topic-title-row">
+                    <h1 id="topicTitle">Topic notes</h1>
+                    <button id="bookmarkButton" class="secondary-btn small-btn" type="button">Bookmark</button>
+                </div>
+                <p id="topicIntro">Open a topic from the syllabus to read full notes.</p>
+            </div>
+        </section>
+
+        <section class="section-block">
+            <div class="feature-card">
+                <span class="card-kicker">Concept flow</span>
+                <div id="flowSteps" class="flow-row"></div>
+            </div>
+        </section>
+
+        <section id="topicSections" class="section-block article-stack"></section>
+
+        <section class="section-block">
+            <div class="feature-grid topic-overview-grid">
+                <article class="feature-card article-card">
+                    <span class="card-kicker">Definition</span>
+                    <p id="topicDefinition">Open a topic from the syllabus.</p>
+                </article>
+                <article class="feature-card article-card">
+                    <span class="card-kicker">Formula / Rule</span>
+                    <p id="topicFormula">Topic formula or core rule will appear here.</p>
+                </article>
+            </div>
+        </section>
+
+        <section class="section-block">
+            <div class="feature-card">
+                <span class="card-kicker">Example</span>
+                <ul id="exampleList" class="note-list"></ul>
+            </div>
+        </section>
+
+        <section class="section-block">
+            <div class="feature-card">
+                <span class="card-kicker">Code example</span>
+                <pre class="code-block"><code id="codeExampleBlock"># Topic code example will appear here</code></pre>
+            </div>
+        </section>
+
+        <section class="section-block">
+            <div class="feature-grid topic-overview-grid">
+                <article class="feature-card article-card">
+                    <span class="card-kicker">Advantages</span>
+                    <ul id="advantagesList" class="note-list"></ul>
+                </article>
+                <article class="feature-card article-card">
+                    <span class="card-kicker">Limitations</span>
+                    <ul id="limitationsList" class="note-list"></ul>
+                </article>
+            </div>
+        </section>
+
+        <section class="section-block">
+            <div class="feature-card">
+                <span class="card-kicker">Quick revision</span>
+                <ul id="revisionList" class="note-list"></ul>
+            </div>
+        </section>
+
+        <section class="section-block">
+            <div class="feature-card">
+                <span class="card-kicker">Exam questions</span>
+                <ul id="examQuestionList" class="note-list"></ul>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        const topicCategory = document.getElementById("topicCategory");
+        const topicTitle = document.getElementById("topicTitle");
+        const topicIntro = document.getElementById("topicIntro");
+        const bookmarkButton = document.getElementById("bookmarkButton");
+        const topicDefinition = document.getElementById("topicDefinition");
+        const topicFormula = document.getElementById("topicFormula");
+        const flowSteps = document.getElementById("flowSteps");
+        const topicSections = document.getElementById("topicSections");
+        const exampleList = document.getElementById("exampleList");
+        const codeExampleBlock = document.getElementById("codeExampleBlock");
+        const advantagesList = document.getElementById("advantagesList");
+        const limitationsList = document.getElementById("limitationsList");
+        const revisionList = document.getElementById("revisionList");
+        const examQuestionList = document.getElementById("examQuestionList");
+        const params = new URLSearchParams(window.location.search);
+        const slug = params.get("slug");
+        const bookmarkStorageKey = "eduAiBookmarkedTopics";
+
+        function renderList(target, items) {
+            target.innerHTML = "";
+            (items || []).forEach(function(point) {
+                const item = document.createElement("li");
+                item.textContent = point;
+                target.appendChild(item);
+            });
+        }
+
+        function renderTopic(topic) {
+            topicCategory.textContent = topic.category || "Topic";
+            topicTitle.textContent = topic.title;
+            topicIntro.textContent = topic.intro;
+            topicDefinition.textContent = topic.definition || topic.intro || "";
+            topicFormula.textContent = topic.formula || "No formula needed for this topic.";
+            codeExampleBlock.textContent = topic.codeExample || "# No code example for this topic yet";
+            topicSections.innerHTML = "";
+            flowSteps.innerHTML = "";
+            renderList(exampleList, topic.example);
+            renderList(advantagesList, topic.advantages);
+            renderList(limitationsList, topic.limitations);
+            renderList(revisionList, topic.revision);
+            renderList(examQuestionList, topic.examQuestions);
+
+            (topic.flow || []).forEach(function(step, index) {
+                const box = document.createElement("div");
+                box.className = "flow-step";
+                box.textContent = (index + 1) + ". " + step;
+                flowSteps.appendChild(box);
+            });
+
+            (topic.sections || []).forEach(function(section) {
+                const card = document.createElement("article");
+                card.className = "feature-card article-card";
+
+                const heading = document.createElement("h2");
+                heading.textContent = section.heading;
+
+                const list = document.createElement("ul");
+                list.className = "note-list";
+
+                (section.points || []).forEach(function(point) {
+                    const item = document.createElement("li");
+                    item.textContent = point;
+                    list.appendChild(item);
+                });
+
+                card.appendChild(heading);
+                card.appendChild(list);
+                topicSections.appendChild(card);
+            });
+        }
+
+        function loadBookmarks() {
+            try {
+                return JSON.parse(localStorage.getItem(bookmarkStorageKey) || "[]");
+            } catch (error) {
+                return [];
+            }
+        }
+
+        function renderBookmarkState() {
+            const bookmarks = loadBookmarks();
+            const isSaved = bookmarks.includes(slug);
+            bookmarkButton.textContent = isSaved ? "Bookmarked" : "Bookmark";
+        }
+
+        bookmarkButton.addEventListener("click", function() {
+            if (!slug) {
+                return;
+            }
+
+            const bookmarks = loadBookmarks();
+            const index = bookmarks.indexOf(slug);
+
+            if (index >= 0) {
+                bookmarks.splice(index, 1);
+            } else {
+                bookmarks.push(slug);
+            }
+
+            localStorage.setItem(bookmarkStorageKey, JSON.stringify(bookmarks));
+            renderBookmarkState();
+        });
+
+        async function loadTopic() {
+            if (!slug) {
+                topicIntro.textContent = "No topic selected.";
+                return;
+            }
+
+            const response = await fetch("/api/topic?slug=" + encodeURIComponent(slug));
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.message || "Could not load topic.");
+            }
+
+            renderTopic(data.topic);
+        }
+
+        loadTopic().catch(function(error) {
+            topicIntro.textContent = error.message;
+        });
+        renderBookmarkState();
+    </script>
+</body>
+</html>

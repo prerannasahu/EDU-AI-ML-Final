@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edu AI ML Feedback</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+    <div class="page-shell">
+        <nav class="navbar">
+            <a href="index.html" class="brand">Edu AI ML</a>
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="dashboard.html">Dashboard</a></li>
+                <li><a href="progress.html">Progress</a></li>
+                <li><a href="feedback.html">Feedback</a></li>
+            </ul>
+        </nav>
+
+        <section class="section-block split-layout">
+            <div class="feature-card">
+                <span class="eyebrow">Help improve the app</span>
+                <h1>Students can respond about the app experience.</h1>
+                <p>Feedback helps the platform feel more human, useful, and genuinely student-focused.</p>
+            </div>
+
+            <div class="form-card">
+                <h2 class="form-title">Share Feedback</h2>
+                <div class="form-grid single-grid">
+                    <div>
+                        <label for="feedback-type">What would you like to share?</label>
+                        <select id="feedback-type">
+                            <option>General feedback</option>
+                            <option>Bug report</option>
+                            <option>Feature request</option>
+                            <option>Video quality feedback</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="feedback-message">Your response</label>
+                        <textarea id="feedback-message" rows="8" placeholder="Tell us what feels good, what feels confusing, and what should be improved..."></textarea>
+                    </div>
+                </div>
+                <button class="generate-btn full-btn" type="button">Submit Feedback</button>
+            </div>
+        </section>
+    </div>
+</body>
+</html>

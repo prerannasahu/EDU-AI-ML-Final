@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edu AI ML Dashboard</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+    <div class="dashboard-layout">
+        <aside class="sidebar">
+            <a href="index.html" class="brand">Edu AI ML</a>
+            <p class="sidebar-tag">Your learning space</p>
+            <ul class="sidebar-menu">
+                <li><a href="dashboard.html">⌂ Dashboard</a></li>
+                <li><a href="syllabus.html">☰ Syllabus</a></li>
+                <li><a href="chatbot.html">✦ Chat</a></li>
+                <li><a href="create-question.html">◎ Practice</a></li>
+                <li><a href="exam.html">✎ Exam</a></li>
+                <li><a href="progress.html">↗ Progress</a></li>
+                <li><a href="feedback.html">♡ Feedback</a></li>
+            </ul>
+        </aside>
+
+        <main class="main-content">
+            <section class="topbar topbar-card">
+                <div>
+                    <span class="eyebrow">Dashboard</span>
+                    <h1>Welcome back</h1>
+                    <p>Pick where you want to continue.</p>
+                </div>
+                <div class="profile-badge">
+                    <div class="profile-circle">M</div>
+                    <div>
+                        <strong id="studentLevelLabel">ML Student</strong>
+                        <p id="studentNameLabel">Ready to study</p>
+                    </div>
+                </div>
+            </section>
+
+            <section class="overview-grid">
+                <a href="syllabus.html" class="overview-card action-card">
+                    <span class="card-kicker">☰ Start</span>
+                    <h3>Syllabus</h3>
+                    <p>Open your learning path.</p>
+                </a>
+                <a href="chatbot.html" class="overview-card action-card">
+                    <span class="card-kicker">✦ Study</span>
+                    <h3>Chatbot</h3>
+                    <p>Ask doubts and revise fast.</p>
+                </a>
+                <a href="create-question.html" class="overview-card action-card">
+                    <span class="card-kicker">◎ Practice</span>
+                    <h3>Practice Tests</h3>
+                    <p>Try objective and subjective sets.</p>
+                </a>
+                <a href="exam.html" class="overview-card action-card">
+                    <span class="card-kicker">✎ Exam</span>
+                    <h3>Exam Center</h3>
+                    <p>Type or upload answers.</p>
+                </a>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        const savedStudent = localStorage.getItem("eduAiStudent");
+
+        if (savedStudent) {
+            try {
+                const student = JSON.parse(savedStudent);
+                const levelLabel = document.getElementById("studentLevelLabel");
+                const nameLabel = document.getElementById("studentNameLabel");
+
+                if (student.level) {
+                    levelLabel.textContent = student.level + " Level";
+                }
+
+                if (student.name) {
+                    nameLabel.textContent = student.name;
+                }
+            } catch (error) {
+                console.error("Could not read saved student", error);
+            }
+        }
+    </script>
+</body>
+</html>

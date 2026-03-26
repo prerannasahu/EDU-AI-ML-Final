@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edu AI ML Setup</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+    <div class="page-shell">
+        <nav class="navbar">
+            <a href="index.html" class="brand">Edu AI ML</a>
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="setup.html">Setup</a></li>
+                <li><a href="chatbot.html">Chat</a></li>
+            </ul>
+        </nav>
+
+        <section class="section-block login-shell">
+            <div class="form-card centered-card">
+                <span class="eyebrow">Local Setup</span>
+                <h1 class="compact-title">Connect the backend</h1>
+                <p class="compact-copy">Add your API key and Gmail details.</p>
+
+                <div class="form-grid single-grid">
+                    <div>
+                        <label for="setup-api-key">OpenAI API Key</label>
+                        <input id="setup-api-key" type="password" placeholder="sk-...">
+                    </div>
+                    <div>
+                        <label for="setup-model">Chat Model</label>
+                        <input id="setup-model" type="text" value="gpt-4.1-mini">
+                    </div>
+                    <div>
+                        <label for="setup-smtp-user">Gmail</label>
+                        <input id="setup-smtp-user" type="text" placeholder="your_email@gmail.com">
+                    </div>
+                    <div>
+                        <label for="setup-smtp-pass">App Password</label>
+                        <input id="setup-smtp-pass" type="password" placeholder="16-character app password">
+                    </div>
+                    <div>
+                        <label for="setup-smtp-host">SMTP Host</label>
+                        <input id="setup-smtp-host" type="text" value="smtp.gmail.com">
+                    </div>
+                    <div>
+                        <label for="setup-smtp-port">SMTP Port</label>
+                        <input id="setup-smtp-port" type="text" value="587">
+                    </div>
+                    <div>
+                        <label for="setup-from-email">From Email</label>
+                        <input id="setup-from-email" type="email" placeholder="your_email@gmail.com">
+                    </div>
+                </div>
+
+                <p id="setupStatus" class="status-text" aria-live="polite"></p>
+                <button id="saveSetupButton" class="generate-btn full-btn" type="button">Save Setup</button>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        const setupStatus = document.getElementById("setupStatus");
+        const saveButton = document.getElementById("saveSetupButton");
+        const gmailInput = document.getElementById("setup-smtp-user");
+        const fromEmailInput = document.getElementById("setup-from-email");
+
+        function setStatus(message, tone) {
+            setupStatus.textContent = message;
+            setupStatus.className = "status-text" + (tone ? " " + tone : "");
+        }
+
+        gmailInput.addEventListener("input", function() {
+            if (!fromEmailInput.value.trim()) {
+                fromEmailInput.value = gmailInput.value.trim();
+            }
+        });
+
+        saveButton.addEventListener("click", async function() {
+            const payload = {
+                OPENAI_API_KEY: document.getElementById("setup-api-key").value.trim(),
+                EDU_AI_CHAT_MODEL: document.getElementById("setup-model").value.trim(),
+                EDU_AI_SMTP_HOST: document.getElementById("setup-smtp-host").value.trim(),
+                EDU_AI_SMTP_PORT: document.getElementById("setup-smtp-port").value.trim(),
+                EDU_AI_SMTP_USERNAME: gmailInput.value.trim(),
+                EDU_AI_SMTP_PASSWORD: document.getElementById("setup-smtp-pass").value.trim(),
+                EDU_AI_FROM_EMAIL: fromEmailInput.value.trim()
+            };
+
+            saveButton.disabled = true;
+            setStatus("Saving setup...", "muted-text");
+
+            try {
+                const response = await fetch("/api/save-config", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                const data = await response.json();
+                if (!response.ok) {
+                    throw new Error(data.message || "Could not save setup.");
+                }
+
+                setStatus(data.message + " Restart app once.", "success-text");
+            } catch (error) {
+                setStatus(error.message, "error-text");
+            } finally {
+                saveButton.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>
