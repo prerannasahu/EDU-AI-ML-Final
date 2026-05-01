@@ -21,11 +21,23 @@
             <div class="form-card centered-card">
                 <span class="eyebrow">Local Setup</span>
                 <h1 class="compact-title">Connect the backend</h1>
-                <p class="compact-copy">Add your API key and Gmail details.</p>
+                <p class="compact-copy">Add your AI key and sender email details once.</p>
+
+                <div class="feature-card">
+                    <span class="card-kicker">Email OTP setup</span>
+                    <p class="compact-copy">For Gmail, use your Gmail address and a Gmail App Password. Normal Gmail password usually will not work for OTP sending.</p>
+                    <p class="compact-copy">Google App Password link: <a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noreferrer">Open App Passwords</a></p>
+                </div>
+
+                <div class="feature-card">
+                    <span class="card-kicker">Phone OTP setup</span>
+                    <p class="compact-copy">For real SMS OTP, connect Twilio Verify. Add your Twilio Account SID, Auth Token, and Verify Service SID below.</p>
+                    <p class="compact-copy">Twilio Verify docs: <a href="https://www.twilio.com/docs/verify" target="_blank" rel="noreferrer">Open Twilio Verify</a></p>
+                </div>
 
                 <div class="form-grid single-grid">
                     <div>
-                        <label for="setup-api-key">OpenAI API Key</label>
+                        <label for="setup-api-key">AI API Key</label>
                         <input id="setup-api-key" type="password" placeholder="sk-...">
                     </div>
                     <div>
@@ -33,12 +45,12 @@
                         <input id="setup-model" type="text" value="gpt-4.1-mini">
                     </div>
                     <div>
-                        <label for="setup-smtp-user">Gmail</label>
-                        <input id="setup-smtp-user" type="text" placeholder="your_email@gmail.com">
+                        <label for="setup-smtp-user">Sender Email</label>
+                        <input id="setup-smtp-user" type="email" placeholder="your_email@gmail.com">
                     </div>
                     <div>
-                        <label for="setup-smtp-pass">App Password</label>
-                        <input id="setup-smtp-pass" type="password" placeholder="16-character app password">
+                        <label for="setup-smtp-pass">Sender App Password</label>
+                        <input id="setup-smtp-pass" type="password" placeholder="Use Gmail App Password here">
                     </div>
                     <div>
                         <label for="setup-smtp-host">SMTP Host</label>
@@ -52,10 +64,23 @@
                         <label for="setup-from-email">From Email</label>
                         <input id="setup-from-email" type="email" placeholder="your_email@gmail.com">
                     </div>
+                    <div>
+                        <label for="setup-twilio-sid">Twilio Account SID</label>
+                        <input id="setup-twilio-sid" type="text" placeholder="AC...">
+                    </div>
+                    <div>
+                        <label for="setup-twilio-token">Twilio Auth Token</label>
+                        <input id="setup-twilio-token" type="password" placeholder="Twilio auth token">
+                    </div>
+                    <div>
+                        <label for="setup-twilio-verify">Twilio Verify Service SID</label>
+                        <input id="setup-twilio-verify" type="text" placeholder="VA...">
+                    </div>
                 </div>
 
                 <p id="setupStatus" class="status-text" aria-live="polite"></p>
                 <button id="saveSetupButton" class="generate-btn full-btn" type="button">Save Setup</button>
+                <p class="field-note">After saving, restart `app.py` once and then try `Send OTP` from the login page.</p>
             </div>
         </section>
     </div>
@@ -85,7 +110,10 @@
                 EDU_AI_SMTP_PORT: document.getElementById("setup-smtp-port").value.trim(),
                 EDU_AI_SMTP_USERNAME: gmailInput.value.trim(),
                 EDU_AI_SMTP_PASSWORD: document.getElementById("setup-smtp-pass").value.trim(),
-                EDU_AI_FROM_EMAIL: fromEmailInput.value.trim()
+                EDU_AI_FROM_EMAIL: fromEmailInput.value.trim(),
+                TWILIO_ACCOUNT_SID: document.getElementById("setup-twilio-sid").value.trim(),
+                TWILIO_AUTH_TOKEN: document.getElementById("setup-twilio-token").value.trim(),
+                TWILIO_VERIFY_SERVICE_SID: document.getElementById("setup-twilio-verify").value.trim()
             };
 
             saveButton.disabled = true;

@@ -42,9 +42,63 @@
                         <textarea id="feedback-message" rows="8" placeholder="Tell us what feels good, what feels confusing, and what should be improved..."></textarea>
                     </div>
                 </div>
-                <button class="generate-btn full-btn" type="button">Submit Feedback</button>
+                <p id="feedbackStatus" class="status-text" aria-live="polite"></p>
+                <button id="submitFeedbackButton" class="generate-btn full-btn" type="button">Submit Feedback</button>
             </div>
         </section>
     </div>
+
+    <script src="assets/js/auth.js"></script>
+    <script>
+        const savedStudent = JSON.parse(localStorage.getItem("eduAiStudent") || "null");
+
+        function setStatus(message, tone) {
+            const status = document.getElementById("feedbackStatus");
+            status.textContent = message;
+            status.className = "status-text" + (tone ? " " + tone : "");
+        }
+
+        async function submitFeedback() {
+            if (!savedStudent || !savedStudent.email) {
+                setStatus("Login first to submit feedback.", "error-text");
+                return;
+            }
+
+            const message = document.getElementById("feedback-message").value.trim();
+            if (!message) {
+                setStatus("Write your feedback first.", "error-text");
+                return;
+            }
+
+            setStatus("Submitting feedback...", "muted-text");
+
+            try {
+                const response = await fetch("/api/feedback", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        name: savedStudent.name,
+                        email: savedStudent.email,
+                        level: savedStudent.level,
+                        type: document.getElementById("feedback-type").value,
+                        message: message
+                    })
+                });
+                const data = await response.json();
+                if (!response.ok) {
+                    throw new Error(data.message || "Could not submit feedback.");
+                }
+
+                document.getElementById("feedback-message").value = "";
+                setStatus("Feedback submitted successfully.", "success-text");
+            } catch (error) {
+                setStatus(error.message, "error-text");
+            }
+        }
+
+        document.getElementById("submitFeedbackButton").addEventListener("click", submitFeedback);
+    </script>
 </body>
 </html>

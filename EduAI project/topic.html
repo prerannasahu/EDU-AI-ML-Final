@@ -36,6 +36,20 @@
             </div>
         </section>
 
+        <section class="section-block">
+            <div class="feature-card">
+                <span class="card-kicker">Algorithm</span>
+                <ul id="algorithmList" class="note-list"></ul>
+            </div>
+        </section>
+
+        <section class="section-block">
+            <div class="feature-card">
+                <span class="card-kicker">Study checklist</span>
+                <ul id="studyChecklist" class="note-list"></ul>
+            </div>
+        </section>
+
         <section id="topicSections" class="section-block article-stack"></section>
 
         <section class="section-block">
@@ -93,6 +107,7 @@
         </section>
     </div>
 
+    <script src="assets/js/auth.js"></script>
     <script>
         const topicCategory = document.getElementById("topicCategory");
         const topicTitle = document.getElementById("topicTitle");
@@ -101,6 +116,8 @@
         const topicDefinition = document.getElementById("topicDefinition");
         const topicFormula = document.getElementById("topicFormula");
         const flowSteps = document.getElementById("flowSteps");
+        const algorithmList = document.getElementById("algorithmList");
+        const studyChecklist = document.getElementById("studyChecklist");
         const topicSections = document.getElementById("topicSections");
         const exampleList = document.getElementById("exampleList");
         const codeExampleBlock = document.getElementById("codeExampleBlock");
@@ -111,6 +128,8 @@
         const params = new URLSearchParams(window.location.search);
         const slug = params.get("slug");
         const bookmarkStorageKey = "eduAiBookmarkedTopics";
+        const savedStudent = JSON.parse(localStorage.getItem("eduAiStudent") || "null");
+        const selectedLevel = params.get("level") || (savedStudent && savedStudent.level) || "";
 
         function renderList(target, items) {
             target.innerHTML = "";
@@ -130,6 +149,8 @@
             codeExampleBlock.textContent = topic.codeExample || "# No code example for this topic yet";
             topicSections.innerHTML = "";
             flowSteps.innerHTML = "";
+            renderList(algorithmList, topic.algorithm);
+            renderList(studyChecklist, topic.studyChecklist);
             renderList(exampleList, topic.example);
             renderList(advantagesList, topic.advantages);
             renderList(limitationsList, topic.limitations);
@@ -150,17 +171,28 @@
                 const heading = document.createElement("h2");
                 heading.textContent = section.heading;
 
-                const list = document.createElement("ul");
-                list.className = "note-list";
+                card.appendChild(heading);
 
-                (section.points || []).forEach(function(point) {
-                    const item = document.createElement("li");
-                    item.textContent = point;
-                    list.appendChild(item);
+                (section.paragraphs || []).forEach(function(paragraphText) {
+                    const paragraph = document.createElement("p");
+                    paragraph.className = "topic-article-paragraph";
+                    paragraph.textContent = paragraphText;
+                    card.appendChild(paragraph);
                 });
 
-                card.appendChild(heading);
-                card.appendChild(list);
+                if (section.points && section.points.length) {
+                    const list = document.createElement("ul");
+                    list.className = "note-list";
+
+                    section.points.forEach(function(point) {
+                        const item = document.createElement("li");
+                        item.textContent = point;
+                        list.appendChild(item);
+                    });
+
+                    card.appendChild(list);
+                }
+
                 topicSections.appendChild(card);
             });
         }
@@ -203,7 +235,8 @@
                 return;
             }
 
-            const response = await fetch("/api/topic?slug=" + encodeURIComponent(slug));
+            const levelQuery = selectedLevel ? "&level=" + encodeURIComponent(selectedLevel) : "";
+            const response = await fetch("/api/topic?slug=" + encodeURIComponent(slug) + levelQuery);
             const data = await response.json();
 
             if (!response.ok) {

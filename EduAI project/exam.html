@@ -26,8 +26,48 @@
                 <p>Type or upload answers.</p>
             </div>
             <div class="tabs">
+                <button class="tab-btn" type="button" onclick="showExamTab(event, 'builder-exam')">Question Paper Builder</button>
                 <button class="tab-btn active" type="button" onclick="showExamTab(event, 'typed-exam')">Type Answer</button>
                 <button class="tab-btn" type="button" onclick="showExamTab(event, 'upload-exam')">Upload Handwritten Answer</button>
+                <button class="tab-btn" type="button" onclick="showExamTab(event, 'sheet-exam')">Evaluate Answer Sheet</button>
+            </div>
+
+            <div id="builder-exam" class="tab-content">
+                <div class="form-card">
+                    <div class="form-grid">
+                        <div>
+                            <label for="paper-title">Exam title</label>
+                            <input id="paper-title" type="text" placeholder="ML Mid Semester Paper">
+                        </div>
+                        <div>
+                            <label for="paper-subject">Subject</label>
+                            <input id="paper-subject" type="text" value="Machine Learning">
+                        </div>
+                        <div>
+                            <label for="paper-level">Level</label>
+                            <select id="paper-level">
+                                <option>UG</option>
+                                <option>PG</option>
+                                <option>BTech</option>
+                                <option>MTech</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-grid single-grid">
+                        <div>
+                            <label for="paper-text">Question paper text</label>
+                            <textarea id="paper-text" rows="10" placeholder="Type numbered questions like:
+1. Define machine learning. (2 marks)
+2. Explain linear regression with one example. (5 marks)
+3. Differentiate supervised and unsupervised learning. (5 marks)"></textarea>
+                        </div>
+                    </div>
+                    <p id="paperStatus" class="status-text" aria-live="polite">Save a numbered question paper to build a reusable rubric.</p>
+                    <div class="hero-actions">
+                        <button id="savePaperButton" class="generate-btn" type="button">Save Question Paper</button>
+                        <button id="refreshPapersButton" class="secondary-btn" type="button">Refresh Saved Papers</button>
+                    </div>
+                </div>
             </div>
 
             <div id="typed-exam" class="tab-content active">
@@ -42,7 +82,8 @@
                             <textarea id="typed-answer" rows="10" placeholder="Type your answer here..."></textarea>
                         </div>
                     </div>
-                    <button class="generate-btn full-btn" type="button">Evaluate Typed Answer</button>
+                    <p id="examStatus" class="status-text" aria-live="polite"></p>
+                    <button id="evaluateTypedButton" class="generate-btn full-btn" type="button">Evaluate Typed Answer</button>
                 </div>
             </div>
 
@@ -54,11 +95,46 @@
                             <input id="upload-question" type="text" placeholder="Question number or topic">
                         </div>
                         <div>
-                            <label for="upload-file">Upload JPG / PNG / PDF</label>
-                            <input id="upload-file" type="file" accept=".jpg,.jpeg,.png,.pdf">
+                            <label for="upload-file">Upload image or PDF</label>
+                            <input id="upload-file" type="file" accept=".jpg,.jpeg,.png,.bmp,.webp,.pdf,image/*,application/pdf">
                         </div>
                     </div>
-                    <button class="generate-btn full-btn" type="button">Upload for Evaluation</button>
+                    <p id="uploadStatus" class="status-text" aria-live="polite">Upload a clear handwritten image or PDF scan for OCR.</p>
+                    <button id="evaluateUploadButton" class="generate-btn full-btn" type="button">Upload for Evaluation</button>
+                </div>
+            </div>
+
+            <div id="sheet-exam" class="tab-content">
+                <div class="form-card">
+                    <div class="form-grid">
+                        <div>
+                            <label for="sheet-paper-select">Use saved question paper</label>
+                            <select id="sheet-paper-select">
+                                <option value="">None - use typed or uploaded question paper</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-grid single-grid">
+                        <div>
+                            <label for="sheet-question-text">Question paper text</label>
+                            <textarea id="sheet-question-text" rows="8" placeholder="Type numbered questions like:
+1. Define machine learning. (2 marks)
+2. Explain linear regression with one example. (5 marks)
+3. Differentiate supervised and unsupervised learning. (5 marks)"></textarea>
+                        </div>
+                    </div>
+                    <div class="form-grid">
+                        <div>
+                            <label for="sheet-question-file">Upload question paper (optional)</label>
+                            <input id="sheet-question-file" type="file" accept=".jpg,.jpeg,.png,.bmp,.webp,.pdf,image/*,application/pdf">
+                        </div>
+                        <div>
+                            <label for="sheet-answer-file">Upload student answer copy</label>
+                            <input id="sheet-answer-file" type="file" accept=".jpg,.jpeg,.png,.bmp,.webp,.pdf,image/*,application/pdf">
+                        </div>
+                    </div>
+                    <p id="sheetStatus" class="status-text" aria-live="polite">Use the same numbering in the question paper and answer copy for the best matching.</p>
+                    <button id="evaluateSheetButton" class="generate-btn full-btn" type="button">Evaluate Full Answer Sheet</button>
                 </div>
             </div>
         </section>
@@ -67,21 +143,87 @@
             <div class="feature-grid">
                 <article class="feature-card">
                     <h3>Answer Review</h3>
-                    <p>See the right answer.</p>
+                    <p id="reviewText">See the right answer.</p>
                 </article>
                 <article class="feature-card">
                     <h3>Mistake Breakdown</h3>
-                    <p>See what went wrong.</p>
+                    <ul id="mistakeList" class="topic-list">
+                        <li>See what went wrong.</li>
+                    </ul>
                 </article>
                 <article class="feature-card">
-                    <h3>Upload Path</h3>
-                    <p>Upload image or PDF.</p>
+                    <h3>Missing Points</h3>
+                    <ul id="missingPointList" class="topic-list">
+                        <li>See the missing concepts.</li>
+                    </ul>
+                </article>
+                <article class="feature-card">
+                    <h3>What to Write</h3>
+                    <ul id="answerStructureList" class="topic-list">
+                        <li>See the right writing order.</li>
+                    </ul>
+                </article>
+                <article class="feature-card">
+                    <h3>Score</h3>
+                    <p id="scoreText">0 / 10</p>
+                    <p id="examinerNoteText" class="answer-line">Teacher note will appear here.</p>
+                    <div class="manual-score-box">
+                        <label for="manualScoreInput">Manual score</label>
+                        <div class="score-control-row">
+                            <input id="manualScoreInput" type="number" min="0" max="10" step="0.5" value="0">
+                            <button id="applyManualScoreButton" class="secondary-btn score-action-btn" type="button">Apply</button>
+                            <button id="resetManualScoreButton" class="secondary-btn score-action-btn" type="button">Use AI Score</button>
+                        </div>
+                        <p id="manualScoreNote" class="answer-line">You can adjust the score yourself after review.</p>
+                    </div>
+                </article>
+            </div>
+            <div class="feature-card">
+                <h3>Extracted Text</h3>
+                <pre id="extractedTextBlock" class="code-block">OCR result will appear here after upload evaluation.</pre>
+            </div>
+        </section>
+
+        <section class="section-block">
+            <div class="feature-card">
+                <h3>Answer Sheet Summary</h3>
+                <p id="sheetSummaryText">Evaluate a full answer sheet to see marks, percentage, and grade here.</p>
+            </div>
+            <div class="feature-grid">
+                <article class="feature-card">
+                    <h3>Question Paper Text</h3>
+                    <pre id="sheetQuestionTextBlock" class="code-block">Typed or scanned question paper text will appear here.</pre>
+                </article>
+                <article class="feature-card">
+                    <h3>Answer Copy Text</h3>
+                    <pre id="sheetAnswerTextBlock" class="code-block">Scanned answer copy text will appear here.</pre>
+                </article>
+            </div>
+            <div id="sheetQuestionResults" class="result-stack"></div>
+        </section>
+
+        <section class="section-block">
+            <div class="feature-grid">
+                <article class="feature-card">
+                    <h3>Saved Question Papers</h3>
+                    <div id="savedPaperList" class="history-list"></div>
+                </article>
+                <article class="feature-card">
+                    <h3>Question Paper Preview</h3>
+                    <p id="paperPreviewMeta" class="answer-line">Save or load a question paper to preview the rubric here.</p>
+                    <div id="paperQuestionPreview" class="result-stack"></div>
                 </article>
             </div>
         </section>
     </div>
 
+    <script src="assets/js/auth.js"></script>
     <script>
+        const savedStudent = JSON.parse(localStorage.getItem("eduAiStudent") || "null");
+        let currentPaperId = "";
+        let currentSingleEvaluation = null;
+        let currentSheetEvaluation = null;
+
         function showExamTab(event, tabId) {
             document.querySelectorAll('.tab-content').forEach(function(tab) {
                 tab.classList.remove('active');
@@ -93,6 +235,585 @@
 
             document.getElementById(tabId).classList.add('active');
             event.currentTarget.classList.add('active');
+        }
+
+        async function postJson(url, payload) {
+            const response = await fetch(url, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(payload)
+            });
+
+            const data = await response.json();
+            if (!response.ok) {
+                throw new Error(data.message || "Request failed.");
+            }
+            return data;
+        }
+
+        function setExamStatus(message, tone) {
+            const examStatus = document.getElementById("examStatus");
+            examStatus.textContent = message;
+            examStatus.className = "status-text" + (tone ? " " + tone : "");
+        }
+
+        function setUploadStatus(message, tone) {
+            const uploadStatus = document.getElementById("uploadStatus");
+            uploadStatus.textContent = message;
+            uploadStatus.className = "status-text" + (tone ? " " + tone : "");
+        }
+
+        function setSheetStatus(message, tone) {
+            const sheetStatus = document.getElementById("sheetStatus");
+            sheetStatus.textContent = message;
+            sheetStatus.className = "status-text" + (tone ? " " + tone : "");
+        }
+
+        function setPaperStatus(message, tone) {
+            const paperStatus = document.getElementById("paperStatus");
+            paperStatus.textContent = message;
+            paperStatus.className = "status-text" + (tone ? " " + tone : "");
+        }
+
+        function clampScore(value, maxScore) {
+            const numeric = Number(value);
+            if (Number.isNaN(numeric)) {
+                return 0;
+            }
+            return Math.max(0, Math.min(maxScore, numeric));
+        }
+
+        function updateSingleScoreView(score, maxScore, note) {
+            document.getElementById("scoreText").textContent = score + " / " + maxScore;
+            document.getElementById("manualScoreInput").max = String(maxScore);
+            document.getElementById("manualScoreInput").value = String(score);
+            document.getElementById("manualScoreNote").textContent = note;
+        }
+
+        function calculateSheetGrade(percentage) {
+            if (percentage >= 90) return "A+";
+            if (percentage >= 80) return "A";
+            if (percentage >= 70) return "B";
+            if (percentage >= 60) return "C";
+            if (percentage >= 50) return "D";
+            return "F";
+        }
+
+        function effectiveQuestionScore(item) {
+            return typeof item.manualAwardedMarks === "number" ? item.manualAwardedMarks : (item.awardedMarks || 0);
+        }
+
+        function updateSheetSummary() {
+            if (!currentSheetEvaluation) {
+                return;
+            }
+
+            const totalMarks = currentSheetEvaluation.totalMarks || 0;
+            const awardedMarks = (currentSheetEvaluation.perQuestion || []).reduce(function(sum, item) {
+                return sum + effectiveQuestionScore(item);
+            }, 0);
+            const percentage = totalMarks ? ((awardedMarks / totalMarks) * 100) : 0;
+            const grade = calculateSheetGrade(percentage);
+            const hasManualReview = (currentSheetEvaluation.perQuestion || []).some(function(item) {
+                return typeof item.manualAwardedMarks === "number";
+            });
+
+            document.getElementById("sheetSummaryText").textContent =
+                "Awarded " + awardedMarks + " / " + totalMarks +
+                " marks | Percentage: " + percentage.toFixed(1) + "% | Grade: " + grade +
+                " | Matched answers: " + (currentSheetEvaluation.matchedAnswerCount || 0) +
+                " / " + (currentSheetEvaluation.questionCount || 0) +
+                (hasManualReview ? " | Manual review active" : "");
+        }
+
+        function renderEvaluation(evaluation) {
+            currentSingleEvaluation = evaluation;
+            document.getElementById("scoreText").textContent = evaluation.score + " / " + evaluation.maxScore;
+            document.getElementById("reviewText").textContent = evaluation.modelAnswer;
+            document.getElementById("examinerNoteText").textContent = evaluation.examinerNote || "Teacher note will appear here.";
+            updateSingleScoreView(
+                evaluation.score,
+                evaluation.maxScore,
+                "You can adjust the score yourself after review."
+            );
+
+            const mistakeList = document.getElementById("mistakeList");
+            mistakeList.innerHTML = "";
+            const combinedMistakes = (evaluation.whereWrong || []).concat(evaluation.mistakes || []);
+            combinedMistakes.forEach(function(item) {
+                const li = document.createElement("li");
+                li.textContent = item;
+                mistakeList.appendChild(li);
+            });
+
+            const missingPointList = document.getElementById("missingPointList");
+            missingPointList.innerHTML = "";
+            (evaluation.missingPoints || []).forEach(function(item) {
+                const li = document.createElement("li");
+                li.textContent = item;
+                missingPointList.appendChild(li);
+            });
+
+            const answerStructureList = document.getElementById("answerStructureList");
+            answerStructureList.innerHTML = "";
+            (evaluation.answerStructure || []).forEach(function(item) {
+                const li = document.createElement("li");
+                li.textContent = item;
+                answerStructureList.appendChild(li);
+            });
+        }
+
+        function renderSheetEvaluation(payload) {
+            const sheetEvaluation = payload.sheetEvaluation || {};
+            currentSheetEvaluation = sheetEvaluation;
+            const resultsHost = document.getElementById("sheetQuestionResults");
+            resultsHost.innerHTML = "";
+
+            document.getElementById("sheetQuestionTextBlock").textContent = payload.questionText || "No question paper text extracted.";
+            document.getElementById("sheetAnswerTextBlock").textContent = payload.answerText || "No answer sheet text extracted.";
+
+            (sheetEvaluation.perQuestion || []).forEach(function(item) {
+                const card = document.createElement("article");
+                card.className = "feature-card result-card";
+
+                const title = document.createElement("h3");
+                title.textContent = "Q" + item.questionNumber + " | " + effectiveQuestionScore(item) + " / " + item.maxMarks + " | Grade " + item.grade;
+                card.appendChild(title);
+
+                const question = document.createElement("p");
+                question.className = "answer-line";
+                question.textContent = "Question: " + item.questionText;
+                card.appendChild(question);
+
+                const answer = document.createElement("pre");
+                answer.className = "code-block";
+                answer.textContent = item.matchedAnswerText || "No matched answer text was found for this question number.";
+                card.appendChild(answer);
+
+                const review = document.createElement("p");
+                review.className = "answer-line";
+                review.textContent = "Model answer: " + ((item.evaluation && item.evaluation.modelAnswer) || "No model answer available.");
+                card.appendChild(review);
+
+                const wrongList = document.createElement("ul");
+                wrongList.className = "topic-list";
+                ((item.evaluation && item.evaluation.whereWrong) || []).forEach(function(point) {
+                    const li = document.createElement("li");
+                    li.textContent = point;
+                    wrongList.appendChild(li);
+                });
+                if (!wrongList.children.length) {
+                    const li = document.createElement("li");
+                    li.textContent = "No detailed issue points were generated.";
+                    wrongList.appendChild(li);
+                }
+                card.appendChild(wrongList);
+
+                const writeList = document.createElement("ul");
+                writeList.className = "topic-list";
+                ((item.evaluation && item.evaluation.answerStructure) || []).forEach(function(point) {
+                    const li = document.createElement("li");
+                    li.textContent = point;
+                    writeList.appendChild(li);
+                });
+                card.appendChild(writeList);
+
+                const manualBox = document.createElement("div");
+                manualBox.className = "manual-score-box";
+
+                const manualLabel = document.createElement("label");
+                manualLabel.textContent = "Manual score for Q" + item.questionNumber;
+                manualBox.appendChild(manualLabel);
+
+                const controlRow = document.createElement("div");
+                controlRow.className = "score-control-row";
+
+                const input = document.createElement("input");
+                input.type = "number";
+                input.min = "0";
+                input.max = String(item.maxMarks || 0);
+                input.step = "0.5";
+                input.value = String(effectiveQuestionScore(item));
+                controlRow.appendChild(input);
+
+                const applyButton = document.createElement("button");
+                applyButton.type = "button";
+                applyButton.className = "secondary-btn score-action-btn";
+                applyButton.textContent = "Apply";
+                controlRow.appendChild(applyButton);
+
+                const resetButton = document.createElement("button");
+                resetButton.type = "button";
+                resetButton.className = "secondary-btn score-action-btn";
+                resetButton.textContent = "Reset";
+                controlRow.appendChild(resetButton);
+
+                manualBox.appendChild(controlRow);
+
+                const manualNote = document.createElement("p");
+                manualNote.className = "answer-line";
+                manualNote.textContent = "Use AI marks or update them yourself.";
+                manualBox.appendChild(manualNote);
+
+                function refreshQuestionHeading() {
+                    title.textContent = "Q" + item.questionNumber + " | " + effectiveQuestionScore(item) + " / " + item.maxMarks + " | Grade " + item.grade;
+                }
+
+                applyButton.addEventListener("click", function() {
+                    item.manualAwardedMarks = clampScore(input.value, item.maxMarks || 0);
+                    input.value = String(item.manualAwardedMarks);
+                    manualNote.textContent = "Manual score saved for this question.";
+                    refreshQuestionHeading();
+                    updateSheetSummary();
+                });
+
+                resetButton.addEventListener("click", function() {
+                    delete item.manualAwardedMarks;
+                    input.value = String(item.awardedMarks || 0);
+                    manualNote.textContent = "Reset to AI score.";
+                    refreshQuestionHeading();
+                    updateSheetSummary();
+                });
+
+                card.appendChild(manualBox);
+
+                resultsHost.appendChild(card);
+            });
+
+            updateSheetSummary();
+        }
+
+        function renderPaperPreview(paper) {
+            const meta = document.getElementById("paperPreviewMeta");
+            const host = document.getElementById("paperQuestionPreview");
+            host.innerHTML = "";
+
+            if (!paper) {
+                meta.textContent = "Save or load a question paper to preview the rubric here.";
+                return;
+            }
+
+            currentPaperId = paper.paperId || "";
+            meta.textContent =
+                (paper.examTitle || "Question paper") + " | " +
+                (paper.subject || "Machine Learning") + " | " +
+                (paper.level || "UG") + " | " +
+                ((paper.questions || []).length) + " questions";
+
+            document.getElementById("paper-title").value = paper.examTitle || "";
+            document.getElementById("paper-subject").value = paper.subject || "Machine Learning";
+            document.getElementById("paper-level").value = paper.level || "UG";
+            document.getElementById("paper-text").value = paper.questionText || "";
+
+            (paper.questions || []).forEach(function(question) {
+                const card = document.createElement("article");
+                card.className = "feature-card result-card";
+
+                const title = document.createElement("h3");
+                title.textContent = "Q" + question.questionNumber + " | " + question.marks + " marks";
+                card.appendChild(title);
+
+                const questionLine = document.createElement("p");
+                questionLine.className = "answer-line";
+                questionLine.textContent = question.questionText;
+                card.appendChild(questionLine);
+
+                const pointList = document.createElement("ul");
+                pointList.className = "topic-list";
+                (question.expectedPoints || []).forEach(function(point) {
+                    const li = document.createElement("li");
+                    li.textContent = point;
+                    pointList.appendChild(li);
+                });
+                card.appendChild(pointList);
+
+                const model = document.createElement("p");
+                model.className = "answer-line";
+                model.textContent = "Model answer: " + (question.modelAnswer || "");
+                card.appendChild(model);
+
+                host.appendChild(card);
+            });
+        }
+
+        async function fetchJson(url) {
+            const response = await fetch(url);
+            const data = await response.json();
+            if (!response.ok) {
+                throw new Error(data.message || "Request failed.");
+            }
+            return data;
+        }
+
+        async function loadSavedQuestionPapers(selectedPaperId) {
+            if (!savedStudent || !savedStudent.email) {
+                return;
+            }
+
+            const query = "/api/question-paper?email=" + encodeURIComponent(savedStudent.email);
+            const data = await fetchJson(query);
+            const papers = Array.isArray(data.papers) ? data.papers : [];
+            const listHost = document.getElementById("savedPaperList");
+            const select = document.getElementById("sheet-paper-select");
+            listHost.innerHTML = "";
+            select.innerHTML = "<option value=\"\">None - use typed or uploaded question paper</option>";
+
+            papers.forEach(function(paper) {
+                const option = document.createElement("option");
+                option.value = paper.paperId;
+                option.textContent = paper.examTitle + " (" + paper.totalMarks + " marks)";
+                select.appendChild(option);
+
+                const button = document.createElement("button");
+                button.type = "button";
+                button.className = "history-item" + ((selectedPaperId || currentPaperId) === paper.paperId ? " active-history-item" : "");
+                button.innerHTML = "<strong>" + paper.examTitle + "</strong><span>" + paper.level + " | " + paper.totalMarks + " marks</span>";
+                button.addEventListener("click", async function() {
+                    await loadQuestionPaper(paper.paperId);
+                });
+                listHost.appendChild(button);
+            });
+
+            if ((selectedPaperId || currentPaperId)) {
+                select.value = selectedPaperId || currentPaperId;
+            }
+
+            if (!papers.length) {
+                const empty = document.createElement("p");
+                empty.className = "answer-line";
+                empty.textContent = "No saved question papers yet.";
+                listHost.appendChild(empty);
+            }
+        }
+
+        async function loadQuestionPaper(paperId) {
+            if (!savedStudent || !savedStudent.email || !paperId) {
+                return;
+            }
+
+            const query = "/api/question-paper?email=" + encodeURIComponent(savedStudent.email) + "&paperId=" + encodeURIComponent(paperId);
+            const data = await fetchJson(query);
+            renderPaperPreview(data.paper || null);
+            await loadSavedQuestionPapers(paperId);
+            document.getElementById("sheet-paper-select").value = paperId;
+            setPaperStatus("Question paper loaded.", "success-text");
+        }
+
+        function readFileAsBase64(file) {
+            return new Promise(function(resolve, reject) {
+                const reader = new FileReader();
+                reader.onload = function() {
+                    const result = String(reader.result || "");
+                    const base64 = result.includes(",") ? result.split(",")[1] : result;
+                    resolve(base64);
+                };
+                reader.onerror = function() {
+                    reject(new Error("Could not read the selected file."));
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function evaluateTypedAnswer() {
+            if (!savedStudent || !savedStudent.email) {
+                setExamStatus("Login first to evaluate answers.", "error-text");
+                return;
+            }
+
+            setExamStatus("Evaluating answer...", "muted-text");
+
+            try {
+                const data = await postJson("/api/evaluate-typed-answer", {
+                    name: savedStudent.name,
+                    email: savedStudent.email,
+                    level: savedStudent.level,
+                    question: document.getElementById("typed-question").value.trim(),
+                    answer: document.getElementById("typed-answer").value.trim()
+                });
+                renderEvaluation(data.evaluation);
+                setExamStatus("Answer evaluated successfully.", "success-text");
+            } catch (error) {
+                setExamStatus(error.message, "error-text");
+            }
+        }
+
+        async function evaluateUploadedAnswer() {
+            if (!savedStudent || !savedStudent.email) {
+                setUploadStatus("Login first to evaluate uploads.", "error-text");
+                return;
+            }
+
+            const question = document.getElementById("upload-question").value.trim();
+            const fileInput = document.getElementById("upload-file");
+            const file = fileInput.files && fileInput.files[0];
+
+            if (!question) {
+                setUploadStatus("Enter the question or topic first.", "error-text");
+                return;
+            }
+
+            if (!file) {
+                setUploadStatus("Choose an image or PDF file first.", "error-text");
+                return;
+            }
+
+            setUploadStatus("Uploading and running OCR...", "muted-text");
+
+            try {
+                const contentBase64 = await readFileAsBase64(file);
+                const data = await postJson("/api/evaluate-upload-answer", {
+                    name: savedStudent.name,
+                    email: savedStudent.email,
+                    level: savedStudent.level,
+                    question: question,
+                    fileName: file.name,
+                    contentBase64: contentBase64
+                });
+                renderEvaluation(data.evaluation);
+                document.getElementById("extractedTextBlock").textContent = data.extractedText || "No text extracted.";
+                setUploadStatus("Uploaded answer evaluated successfully.", "success-text");
+            } catch (error) {
+                setUploadStatus(error.message, "error-text");
+            }
+        }
+
+        async function evaluateAnswerSheet() {
+            if (!savedStudent || !savedStudent.email) {
+                setSheetStatus("Login first to evaluate answer sheets.", "error-text");
+                return;
+            }
+
+            const questionText = document.getElementById("sheet-question-text").value.trim();
+            const selectedPaperId = document.getElementById("sheet-paper-select").value;
+            const questionFile = document.getElementById("sheet-question-file").files && document.getElementById("sheet-question-file").files[0];
+            const answerFile = document.getElementById("sheet-answer-file").files && document.getElementById("sheet-answer-file").files[0];
+
+            if (!selectedPaperId && !questionText && !questionFile) {
+                setSheetStatus("Type the question paper, choose a saved paper, or upload the question paper file first.", "error-text");
+                return;
+            }
+
+            if (!answerFile) {
+                setSheetStatus("Upload the student answer copy first.", "error-text");
+                return;
+            }
+
+            setSheetStatus("Reading question paper and answer copy...", "muted-text");
+
+            try {
+                const payload = {
+                    name: savedStudent.name,
+                    email: savedStudent.email,
+                    level: savedStudent.level || document.getElementById("paper-level").value,
+                    questionText: questionText
+                };
+
+                if (selectedPaperId) {
+                    payload.questionPaperId = selectedPaperId;
+                }
+
+                if (questionFile) {
+                    payload.questionFileName = questionFile.name;
+                    payload.questionContentBase64 = await readFileAsBase64(questionFile);
+                }
+
+                payload.answerFileName = answerFile.name;
+                payload.answerContentBase64 = await readFileAsBase64(answerFile);
+
+                const data = await postJson("/api/evaluate-answer-sheet", payload);
+                renderSheetEvaluation(data);
+                setSheetStatus("Answer sheet evaluated successfully.", "success-text");
+            } catch (error) {
+                setSheetStatus(error.message, "error-text");
+            }
+        }
+
+        async function saveQuestionPaper() {
+            if (!savedStudent || !savedStudent.email) {
+                setPaperStatus("Login first to save question papers.", "error-text");
+                return;
+            }
+
+            const payload = {
+                paperId: currentPaperId,
+                name: savedStudent.name,
+                email: savedStudent.email,
+                examTitle: document.getElementById("paper-title").value.trim(),
+                subject: document.getElementById("paper-subject").value.trim(),
+                level: document.getElementById("paper-level").value,
+                questionText: document.getElementById("paper-text").value.trim()
+            };
+
+            if (!payload.questionText) {
+                setPaperStatus("Type a numbered question paper first.", "error-text");
+                return;
+            }
+
+            setPaperStatus("Saving question paper...", "muted-text");
+            try {
+                const data = await postJson("/api/save-question-paper", payload);
+                renderPaperPreview(data.paper || null);
+                await loadSavedQuestionPapers((data.paper && data.paper.paperId) || currentPaperId);
+                if (data.paper && data.paper.paperId) {
+                    document.getElementById("sheet-paper-select").value = data.paper.paperId;
+                }
+                setPaperStatus("Question paper saved successfully.", "success-text");
+            } catch (error) {
+                setPaperStatus(error.message, "error-text");
+            }
+        }
+
+        document.getElementById("evaluateTypedButton").addEventListener("click", evaluateTypedAnswer);
+        document.getElementById("evaluateUploadButton").addEventListener("click", evaluateUploadedAnswer);
+        document.getElementById("evaluateSheetButton").addEventListener("click", evaluateAnswerSheet);
+        document.getElementById("applyManualScoreButton").addEventListener("click", function() {
+            if (!currentSingleEvaluation) {
+                return;
+            }
+            const manualScore = clampScore(document.getElementById("manualScoreInput").value, currentSingleEvaluation.maxScore || 10);
+            currentSingleEvaluation.manualScore = manualScore;
+            updateSingleScoreView(
+                manualScore,
+                currentSingleEvaluation.maxScore || 10,
+                "Manual score applied. You can still reset back to the AI score."
+            );
+        });
+        document.getElementById("resetManualScoreButton").addEventListener("click", function() {
+            if (!currentSingleEvaluation) {
+                return;
+            }
+            delete currentSingleEvaluation.manualScore;
+            updateSingleScoreView(
+                currentSingleEvaluation.score || 0,
+                currentSingleEvaluation.maxScore || 10,
+                "Reset to the AI score."
+            );
+        });
+        document.getElementById("savePaperButton").addEventListener("click", saveQuestionPaper);
+        document.getElementById("refreshPapersButton").addEventListener("click", function() {
+            loadSavedQuestionPapers(currentPaperId).catch(function(error) {
+                setPaperStatus(error.message, "error-text");
+            });
+        });
+        document.getElementById("sheet-paper-select").addEventListener("change", function(event) {
+            const paperId = event.target.value;
+            if (!paperId) {
+                return;
+            }
+            loadQuestionPaper(paperId).catch(function(error) {
+                setSheetStatus(error.message, "error-text");
+            });
+        });
+
+        if (savedStudent && savedStudent.level) {
+            document.getElementById("paper-level").value = savedStudent.level;
+        }
+        if (savedStudent && savedStudent.email) {
+            loadSavedQuestionPapers("").catch(function(error) {
+                setPaperStatus(error.message, "error-text");
+            });
         }
     </script>
 </body>

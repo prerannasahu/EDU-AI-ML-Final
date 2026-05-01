@@ -21,7 +21,13 @@
             <div class="form-card centered-card">
                 <span class="eyebrow">Student Login</span>
                 <h1 class="compact-title">Welcome</h1>
-                <p class="compact-copy">Enter your details and continue.</p>
+                <p class="compact-copy">Choose your level, verify phone number, and continue.</p>
+
+                <div class="login-step-row">
+                    <span class="hero-badge">1. Level</span>
+                    <span class="hero-badge">2. Phone OTP</span>
+                    <span class="hero-badge">3. Continue</span>
+                </div>
 
                 <div class="form-grid single-grid">
                     <div>
@@ -29,24 +35,31 @@
                         <input id="student-name" type="text" placeholder="Your name">
                     </div>
                     <div>
-                        <label for="student-email">Email</label>
-                        <input id="student-email" type="email" placeholder="student@example.com">
-                    </div>
-                    <div>
-                        <label for="student-otp">OTP</label>
-                        <div class="input-inline">
-                            <input id="student-otp" type="text" placeholder="Enter OTP">
-                            <button id="sendOtpButton" class="secondary-btn small-btn" type="button">Send OTP</button>
+                        <label>Academic Level</label>
+                        <div class="level-choice-grid">
+                            <button class="level-choice-btn active-level-choice" type="button" data-level="UG">UG</button>
+                            <button class="level-choice-btn" type="button" data-level="PG">PG</button>
+                            <button class="level-choice-btn" type="button" data-level="BTech">BTech</button>
+                            <button class="level-choice-btn" type="button" data-level="MTech">MTech</button>
                         </div>
-                    </div>
-                    <div>
-                        <label for="student-level">Level</label>
-                        <select id="student-level">
+                        <select id="student-level" class="hidden-panel" aria-hidden="true">
                             <option>UG</option>
                             <option>PG</option>
                             <option>BTech</option>
                             <option>MTech</option>
                         </select>
+                    </div>
+                    <div>
+                        <label for="student-phone">Phone Number</label>
+                        <div class="input-inline otp-inline">
+                            <input id="student-phone" type="tel" placeholder="Enter phone number">
+                            <button id="sendOtpButton" class="secondary-btn small-btn" type="button">Send OTP</button>
+                        </div>
+                    </div>
+                    <div>
+                        <label for="student-otp">OTP</label>
+                        <input id="student-otp" type="text" placeholder="Enter OTP">
+                        <p class="field-note">Use the code sent to your phone number.</p>
                     </div>
                 </div>
 
@@ -58,17 +71,29 @@
 
     <script>
         const nameInput = document.getElementById("student-name");
-        const emailInput = document.getElementById("student-email");
+        const phoneInput = document.getElementById("student-phone");
         const otpInput = document.getElementById("student-otp");
         const levelInput = document.getElementById("student-level");
         const sendOtpButton = document.getElementById("sendOtpButton");
         const verifyButton = document.getElementById("verifyButton");
         const statusText = document.getElementById("loginStatus");
+        const levelButtons = document.querySelectorAll(".level-choice-btn");
+        const returnTo = new URLSearchParams(window.location.search).get("returnTo") || "dashboard.html";
 
         function setStatus(message, tone) {
             statusText.textContent = message;
             statusText.className = "status-text" + (tone ? " " + tone : "");
         }
+
+        levelButtons.forEach(function(button) {
+            button.addEventListener("click", function() {
+                levelButtons.forEach(function(item) {
+                    item.classList.remove("active-level-choice");
+                });
+                button.classList.add("active-level-choice");
+                levelInput.value = button.dataset.level;
+            });
+        });
 
         async function postJson(url, payload) {
             const response = await fetch(url, {
@@ -81,16 +106,16 @@
 
             const data = await response.json();
             if (!response.ok) {
-                throw new Error(data.message || "Request failed.");
+                throw new Error(data.details ? (data.message + " " + data.details) : (data.message || "Request failed."));
             }
             return data;
         }
 
         sendOtpButton.addEventListener("click", async function() {
-            const email = emailInput.value.trim();
+            const phone = phoneInput.value.trim();
 
-            if (!email) {
-                setStatus("Enter your email first.", "error-text");
+            if (!phone) {
+                setStatus("Enter your phone number first.", "error-text");
                 return;
             }
 
@@ -98,11 +123,11 @@
             setStatus("Sending OTP...", "muted-text");
 
             try {
-                const data = await postJson("/api/send-otp", { email: email });
+                const data = await postJson("/api/send-otp", { phone: phone });
                 if (data.delivery === "development" && data.devOtp) {
-                    setStatus(data.message + " Development OTP: " + data.devOtp + " Open Setup to connect Gmail.", "success-text");
+                    setStatus(data.message + " Development OTP: " + data.devOtp, "success-text");
                 } else {
-                    setStatus(data.message + " Check your Gmail inbox.", "success-text");
+                    setStatus(data.message + " Check your SMS messages.", "success-text");
                 }
             } catch (error) {
                 setStatus(error.message, "error-text");
@@ -114,7 +139,7 @@
         verifyButton.addEventListener("click", async function() {
             const payload = {
                 name: nameInput.value.trim(),
-                email: emailInput.value.trim(),
+                phone: phoneInput.value.trim(),
                 otp: otpInput.value.trim(),
                 level: levelInput.value
             };
@@ -125,9 +150,9 @@
             try {
                 const data = await postJson("/api/verify-otp", payload);
                 localStorage.setItem("eduAiStudent", JSON.stringify(data.student));
-                setStatus("Login successful. Opening dashboard...", "success-text");
+                setStatus("Login successful. Opening your learning space...", "success-text");
                 window.setTimeout(function() {
-                    window.location.href = "dashboard.html";
+                    window.location.href = returnTo;
                 }, 700);
             } catch (error) {
                 setStatus(error.message, "error-text");

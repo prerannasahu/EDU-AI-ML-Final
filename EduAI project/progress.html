@@ -22,22 +22,23 @@
             <div class="section-heading">
                 <span class="eyebrow">Progress report card</span>
                 <h1>Track learning, practice attempts, and test readiness.</h1>
+                <p id="progressStatus" class="status-text" aria-live="polite"></p>
             </div>
             <div class="overview-grid">
                 <article class="overview-card accent-card">
                     <span class="card-kicker">Overall</span>
-                    <h3>72% readiness</h3>
-                    <p>Strong in ML fundamentals, improving in metrics and model selection, needs more work in probability.</p>
+                    <h3 id="readinessValue">0% readiness</h3>
+                    <p id="progressSummary">Login and submit practice to build your report card.</p>
                 </article>
                 <article class="overview-card">
                     <span class="card-kicker">Practice</span>
-                    <h3>18 tests attempted</h3>
-                    <p>12 MCQ sets and 6 subjective reviews completed.</p>
+                    <h3 id="practiceCount">0 attempts</h3>
+                    <p id="examCount">0 typed evaluations completed.</p>
                 </article>
                 <article class="overview-card">
-                    <span class="card-kicker">Consistency</span>
-                    <h3>9 day streak</h3>
-                    <p>Daily study habit is improving steadily.</p>
+                    <span class="card-kicker">Next step</span>
+                    <h3 id="nextStepTitle">Start your first test</h3>
+                    <p id="nextStepText">Generate a practice set and evaluate one answer to see real progress.</p>
                 </article>
             </div>
         </section>
@@ -46,18 +47,68 @@
             <div class="feature-grid">
                 <article class="feature-card">
                     <h3>Strong Topics</h3>
-                    <p>Intro to ML, supervised learning, regression basics.</p>
+                    <p id="strongTopics">No data yet.</p>
                 </article>
                 <article class="feature-card">
                     <h3>Needs Revision</h3>
-                    <p>Bayes theorem, confusion matrix interpretation, clustering evaluation.</p>
+                    <p id="weakTopics">No data yet.</p>
                 </article>
                 <article class="feature-card">
                     <h3>Recommended Next Step</h3>
-                    <p>Watch one metrics video, take a 10-question quiz, then attempt one subjective answer.</p>
+                    <p id="recommendedStep">Login and complete one practice flow.</p>
                 </article>
             </div>
         </section>
     </div>
+
+    <script src="assets/js/auth.js"></script>
+    <script>
+        const savedStudent = JSON.parse(localStorage.getItem("eduAiStudent") || "null");
+
+        function setStatus(message, tone) {
+            const status = document.getElementById("progressStatus");
+            status.textContent = message;
+            status.className = "status-text" + (tone ? " " + tone : "");
+        }
+
+        function joinList(items) {
+            return (items || []).join(", ");
+        }
+
+        async function loadProgress() {
+            if (!savedStudent || !savedStudent.email) {
+                setStatus("Login first to view your progress.", "error-text");
+                return;
+            }
+
+            setStatus("Loading your progress...", "muted-text");
+            try {
+                const response = await fetch(
+                    "/api/progress?email=" + encodeURIComponent(savedStudent.email) +
+                    "&level=" + encodeURIComponent(savedStudent.level || "")
+                );
+                const data = await response.json();
+                if (!response.ok) {
+                    throw new Error(data.message || "Could not load progress.");
+                }
+
+                const progress = data.progress;
+                document.getElementById("readinessValue").textContent = progress.readiness + "% readiness";
+                document.getElementById("progressSummary").textContent = progress.summary;
+                document.getElementById("practiceCount").textContent = progress.practiceAttempts + " practice attempts";
+                document.getElementById("examCount").textContent = progress.examAttempts + " typed evaluations completed";
+                document.getElementById("nextStepTitle").textContent = progress.level + " learner";
+                document.getElementById("nextStepText").textContent = progress.nextStep;
+                document.getElementById("strongTopics").textContent = joinList(progress.strongTopics);
+                document.getElementById("weakTopics").textContent = joinList(progress.weakTopics);
+                document.getElementById("recommendedStep").textContent = progress.nextStep;
+                setStatus("Progress loaded.", "success-text");
+            } catch (error) {
+                setStatus(error.message, "error-text");
+            }
+        }
+
+        loadProgress();
+    </script>
 </body>
 </html>

@@ -177,8 +177,10 @@
         </section>
     </div>
 
+    <script src="assets/js/auth.js"></script>
     <script>
         const optionLetters = ["A", "B", "C", "D", "E", "F"];
+        const savedStudent = JSON.parse(localStorage.getItem("eduAiStudent") || "null");
         const questionStatus = document.getElementById("questionStatus");
         const questionResults = document.getElementById("questionResults");
         const timerBadge = document.getElementById("timerBadge");
@@ -265,7 +267,8 @@
                     const nextQuestion = {
                         question: question.question,
                         options: Array.isArray(question.options) ? question.options.slice() : [],
-                        answer: question.answer
+                        answer: question.answer,
+                        explanation: question.explanation || ""
                     };
 
                     if (options.shuffleOptions) {
@@ -397,16 +400,16 @@
                 review.classList.toggle("missed-review", !selected);
 
                 if (!selected) {
-                    review.textContent = "Not answered. Correct answer: " + question.answer;
+                    review.textContent = "Not answered. Correct answer: " + question.answer + (question.explanation ? " | Why: " + question.explanation : "");
                     return;
                 }
 
                 if (isCorrect) {
-                    review.textContent = "Correct. Answer: " + question.answer;
+                    review.textContent = "Correct. Answer: " + question.answer + (question.explanation ? " | Why: " + question.explanation : "");
                     return;
                 }
 
-                review.textContent = "Your answer: " + selected + " | Correct answer: " + question.answer;
+                review.textContent = "Your answer: " + selected + " | Correct answer: " + question.answer + (question.explanation ? " | Why: " + question.explanation : "");
             });
 
             scoreText.textContent = score + " / " + total;
@@ -456,6 +459,26 @@
             return data;
         }
 
+        async function savePracticeResult(score, total) {
+            if (!savedStudent || !savedStudent.email) {
+                return;
+            }
+
+            try {
+                await postJson("/api/save-practice-result", {
+                    name: savedStudent.name,
+                    email: savedStudent.email,
+                    level: savedStudent.level,
+                    topic: document.getElementById("mcq-topic").value.trim() || "Machine Learning",
+                    difficulty: document.getElementById("mcq-difficulty").value,
+                    score: score,
+                    total: total
+                });
+            } catch (error) {
+                setStatus("Test submitted, but progress could not be saved.", "error-text");
+            }
+        }
+
         function saveCurrentTest() {
             if (!currentObjectiveResult) {
                 setStatus("Generate a test first.", "error-text");
@@ -495,6 +518,7 @@
             scorePanel.classList.remove("hidden-panel");
             stopTimer();
             showObjectiveReview(score, currentObjectiveResult.questions.length);
+            savePracticeResult(score, currentObjectiveResult.questions.length);
             setStatus("Objective test submitted.", "success-text");
         }
 

@@ -15,121 +15,297 @@
                 <li><a href="dashboard.html">Dashboard</a></li>
                 <li><a href="syllabus.html">Syllabus</a></li>
                 <li><a href="chatbot.html">Chatbot</a></li>
-                <li><a href="setup.html">Setup</a></li>
                 <li><a href="create-question.html">Practice</a></li>
+                <li><a href="setup.html">Setup</a></li>
             </ul>
         </nav>
 
-        <section class="section-block chatbot-layout">
-            <div class="chatbot-sidebar">
-                <div class="feature-card">
-                    <span class="eyebrow">Machine learning study modes</span>
-                    <h2>Learn ML like a conversation, not a hard textbook.</h2>
-                    <p>Ask, save, and revise quickly.</p>
+        <section class="section-block gemini-shell">
+            <aside class="gemini-sidebar">
+                <div class="feature-card gemini-side-card">
+                    <div class="gemini-side-head">
+                        <span class="eyebrow">Study assistant</span>
+                        <button id="newChatButton" class="secondary-btn small-btn" type="button">New chat</button>
+                    </div>
+                    <h2>ML tutor workspace</h2>
+                    <p class="compact-copy">Ask doubts, revise fast, and keep your own study trail.</p>
                     <div class="hero-badges compact-badges">
-                        <span class="hero-badge">✦ Ask</span>
-                        <span class="hero-badge">☰ Save</span>
-                        <span class="hero-badge">✓ Revise</span>
+                        <span class="hero-badge">Chat</span>
+                        <span class="hero-badge">Revise</span>
+                        <span class="hero-badge">Save</span>
                     </div>
                 </div>
 
-                <div class="feature-card">
-                    <span class="card-kicker">Suggested prompts</span>
+                <div class="feature-card gemini-side-card">
+                    <span class="card-kicker">Quick prompts</span>
                     <div class="prompt-list">
                         <button class="prompt-chip" type="button">Explain machine learning from scratch for UG level.</button>
-                        <button class="prompt-chip" type="button">What is the difference between regression and classification?</button>
-                        <button class="prompt-chip" type="button">Give me important points to remember about decision trees.</button>
-                        <button class="prompt-chip" type="button">Summarize overfitting and underfitting for exam preparation.</button>
+                        <button class="prompt-chip" type="button">Differentiate supervised and unsupervised learning in a table.</button>
+                        <button class="prompt-chip" type="button">Teach me linear regression with formula and example.</button>
+                        <button class="prompt-chip" type="button">Give me exam revision points for confusion matrix.</button>
                     </div>
                 </div>
 
-                <div class="feature-card">
-                    <span class="card-kicker">Bookmarks and highlights</span>
-                    <div class="mini-stack">
-                        <div class="mini-row">
-                            <strong>Saved bookmark</strong>
-                            <span>Supervised vs unsupervised</span>
-                        </div>
-                        <div class="mini-row">
-                            <strong>Highlighted point</strong>
-                            <span>Overfitting learns noise.</span>
-                        </div>
-                        <div class="mini-row">
-                            <strong>Revision card</strong>
-                            <span>Confusion matrix basics</span>
-                        </div>
-                    </div>
+                <div class="feature-card gemini-side-card">
+                    <span class="card-kicker">Recent chats</span>
+                    <div id="chatHistoryList" class="history-list"></div>
                 </div>
-            </div>
+            </aside>
 
-            <div class="chatbot-panel">
-                <div class="chatbot-header">
+            <div class="gemini-panel">
+                <div class="gemini-topbar">
                     <div>
                         <span class="eyebrow">Edu AI ML assistant</span>
-                        <h1>✦ ML Learning Chatbot</h1>
+                        <h1 class="gemini-title">Learn ML with a real assistant feel.</h1>
                     </div>
-                    <span id="chatStatusBadge" class="status-pill">AI chat</span>
-                </div>
-
-                <div id="chatMessages" class="chat-window">
-                    <div class="message-row ai-row">
-                        <div class="message-avatar">AI</div>
-                        <div class="message-bubble ai-message">
-                            Hello! ✦ I can teach machine learning from scratch, simplify theory, and support your exam preparation.
-                        </div>
-                    </div>
-                    <div class="message-row ai-row">
-                        <div class="message-avatar">AI</div>
-                        <div class="message-bubble ai-message">
-                            Ask doubts, summaries, formulas, or revision notes.
-                        </div>
+                    <div class="gemini-topbar-meta">
+                        <span id="chatStatusBadge" class="status-pill">Checking setup</span>
+                        <span id="studentModeBadge" class="hero-badge">Guest mode</span>
                     </div>
                 </div>
 
-                <form id="chatForm" class="chat-input-bar">
-                    <input id="chatInput" type="text" placeholder="Ask your machine learning doubt here..." autocomplete="off">
-                    <button class="generate-btn" type="submit">Send</button>
+                <div id="heroCards" class="gemini-hero-grid">
+                    <button class="hero-query-card" type="button" data-prompt="Explain decision trees step by step with one easy example.">
+                        <strong>Learn a concept</strong>
+                        <span>Decision trees with steps and example</span>
+                    </button>
+                    <button class="hero-query-card" type="button" data-prompt="Compare linear regression and logistic regression in a simple way.">
+                        <strong>Compare topics</strong>
+                        <span>Linear vs logistic regression</span>
+                    </button>
+                    <button class="hero-query-card" type="button" data-prompt="Give me 10 short exam points on overfitting and underfitting.">
+                        <strong>Revise fast</strong>
+                        <span>Exam points for overfitting</span>
+                    </button>
+                    <button class="hero-query-card" type="button" data-prompt="Create a 5-minute study plan for confusion matrix and precision recall.">
+                        <strong>Build a plan</strong>
+                        <span>Quick revision workflow</span>
+                    </button>
+                </div>
+
+                <div id="chatMessages" class="gemini-chat-window"></div>
+
+                <div id="typingIndicator" class="typing-shell hidden-panel">
+                    <div class="message-row ai-row">
+                        <div class="message-avatar ai-avatar">AI</div>
+                        <div class="message-bubble ai-message typing-bubble">
+                            <span></span>
+                            <span></span>
+                            <span></span>
+                        </div>
+                    </div>
+                </div>
+
+                <form id="chatForm" class="gemini-composer">
+                    <div class="composer-shell">
+                        <textarea id="chatInput" rows="1" placeholder="Ask anything about machine learning..." autocomplete="off"></textarea>
+                        <div class="composer-actions">
+                            <button id="clearInputButton" class="secondary-btn small-btn" type="button">Clear</button>
+                            <button class="generate-btn small-btn" type="submit">Send</button>
+                        </div>
+                    </div>
+                    <p id="chatStatusText" class="status-text" aria-live="polite"></p>
                 </form>
-                <p id="chatStatusText" class="status-text" aria-live="polite"></p>
             </div>
         </section>
     </div>
 
+    <script src="assets/js/auth.js"></script>
     <script>
+        const STORAGE_KEY = "eduAiChatSessions";
+        const CURRENT_CHAT_KEY = "eduAiCurrentChatId";
+        const HERO_CARDS = document.getElementById("heroCards");
         const input = document.getElementById("chatInput");
         const form = document.getElementById("chatForm");
         const messages = document.getElementById("chatMessages");
         const promptButtons = document.querySelectorAll(".prompt-chip");
+        const heroQueryButtons = document.querySelectorAll(".hero-query-card");
         const chatStatusText = document.getElementById("chatStatusText");
         const chatStatusBadge = document.getElementById("chatStatusBadge");
-        const savedStudent = localStorage.getItem("eduAiStudent");
-        const conversation = [
-            {
-                role: "assistant",
-                content: "Hello! I can teach machine learning from scratch, simplify theory, and support your exam preparation."
-            },
-            {
-                role: "assistant",
-                content: "Ask for explanation, formula help, algorithm difference, summary, or an ML revision note."
-            }
-        ];
+        const studentModeBadge = document.getElementById("studentModeBadge");
+        const chatHistoryList = document.getElementById("chatHistoryList");
+        const typingIndicator = document.getElementById("typingIndicator");
+        const savedStudent = JSON.parse(localStorage.getItem("eduAiStudent") || "null");
 
         let studentLevel = "";
-        if (savedStudent) {
+        let currentChatId = localStorage.getItem(CURRENT_CHAT_KEY) || "";
+        let sessions = loadSessions();
+        let conversation = [];
+
+        if (savedStudent && savedStudent.level) {
+            studentLevel = savedStudent.level;
+            studentModeBadge.textContent = savedStudent.level + " mode";
+        }
+
+        function loadSessions() {
             try {
-                const student = JSON.parse(savedStudent);
-                studentLevel = student.level || "";
-                if (student.level) {
-                    chatStatusBadge.textContent = student.level + " mode";
-                }
+                const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+                return Array.isArray(parsed) ? parsed : [];
             } catch (error) {
-                console.error("Failed to load student profile", error);
+                return [];
             }
+        }
+
+        function saveSessions() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(sessions));
+        }
+
+        function baseAssistantMessages() {
+            const learner = savedStudent && savedStudent.name ? savedStudent.name : "student";
+            return [
+                {
+                    role: "assistant",
+                    content: "Hello " + learner + ". I can teach machine learning from scratch, simplify hard topics, and help you revise for exams."
+                },
+                {
+                    role: "assistant",
+                    content: "You can ask for definitions, differences, formulas, examples, short notes, revision points, or step-by-step explanations."
+                }
+            ];
+        }
+
+        function createNewSession() {
+            const chatId = "chat-" + Date.now();
+            const session = {
+                id: chatId,
+                title: "New ML chat",
+                updatedAt: Date.now(),
+                messages: baseAssistantMessages()
+            };
+            sessions.unshift(session);
+            currentChatId = chatId;
+            saveSessions();
+            localStorage.setItem(CURRENT_CHAT_KEY, currentChatId);
+            return session;
+        }
+
+        function getCurrentSession() {
+            let session = sessions.find(function(item) {
+                return item.id === currentChatId;
+            });
+
+            if (!session) {
+                session = createNewSession();
+            }
+
+            return session;
+        }
+
+        function syncConversationFromSession() {
+            const session = getCurrentSession();
+            conversation = session.messages.slice();
         }
 
         function setStatus(message, tone) {
             chatStatusText.textContent = message;
             chatStatusText.className = "status-text" + (tone ? " " + tone : "");
+        }
+
+        function escapeHtml(text) {
+            return text
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;");
+        }
+
+        function formatRichText(text) {
+            const escaped = escapeHtml(text);
+            const withCode = escaped.replace(/```([\s\S]*?)```/g, function(_, code) {
+                return "<pre class=\"chat-code-block\">" + code.trim() + "</pre>";
+            });
+            const withBold = withCode.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>");
+            const withInlineCode = withBold.replace(/`([^`]+)`/g, "<code class=\"chat-inline-code\">$1</code>");
+            return withInlineCode
+                .split(/\n{2,}/)
+                .map(function(block) {
+                    const lines = block.split("\n");
+                    if (lines.every(function(line) { return line.trim().startsWith("- "); })) {
+                        return "<ul class=\"chat-list\">" + lines.map(function(line) {
+                            return "<li>" + line.trim().slice(2) + "</li>";
+                        }).join("") + "</ul>";
+                    }
+                    return "<p>" + lines.join("<br>") + "</p>";
+                })
+                .join("");
+        }
+
+        function autoResize() {
+            input.style.height = "auto";
+            input.style.height = Math.min(input.scrollHeight, 180) + "px";
+        }
+
+        function renderHistory() {
+            chatHistoryList.innerHTML = "";
+            sessions
+                .slice()
+                .sort(function(a, b) { return (b.updatedAt || 0) - (a.updatedAt || 0); })
+                .slice(0, 8)
+                .forEach(function(session) {
+                    const button = document.createElement("button");
+                    button.type = "button";
+                    button.className = "history-item" + (session.id === currentChatId ? " active-history-item" : "");
+                    button.innerHTML = "<strong>" + escapeHtml(session.title || "ML chat") + "</strong><span>" +
+                        new Date(session.updatedAt || Date.now()).toLocaleString() + "</span>";
+                    button.addEventListener("click", function() {
+                        currentChatId = session.id;
+                        localStorage.setItem(CURRENT_CHAT_KEY, currentChatId);
+                        syncConversationFromSession();
+                        renderConversation();
+                        renderHistory();
+                    });
+                    chatHistoryList.appendChild(button);
+                });
+        }
+
+        function renderConversation() {
+            messages.innerHTML = "";
+            HERO_CARDS.classList.toggle("hidden-panel", conversation.length > 2);
+
+            conversation.forEach(function(message) {
+                appendMessage(message.role, message.content, false);
+            });
+            messages.scrollTop = messages.scrollHeight;
+        }
+
+        function appendMessage(role, text, persist) {
+            const row = document.createElement("div");
+            row.className = "message-row " + (role === "user" ? "user-row" : "ai-row");
+
+            const avatar = document.createElement("div");
+            avatar.className = "message-avatar " + (role === "user" ? "user-avatar" : "ai-avatar");
+            avatar.textContent = role === "user" ? "You" : "AI";
+
+            const bubble = document.createElement("div");
+            bubble.className = "message-bubble " + (role === "user" ? "user-message" : "ai-message");
+            bubble.innerHTML = formatRichText(text);
+
+            row.appendChild(avatar);
+            row.appendChild(bubble);
+            messages.appendChild(row);
+
+            if (persist) {
+                const session = getCurrentSession();
+                session.messages.push({
+                    role: role,
+                    content: text
+                });
+                session.updatedAt = Date.now();
+                if (role === "user" && session.title === "New ML chat") {
+                    session.title = text.slice(0, 40);
+                }
+                conversation = session.messages.slice();
+                saveSessions();
+                renderHistory();
+            }
+
+            messages.scrollTop = messages.scrollHeight;
+        }
+
+        function showTyping(show) {
+            typingIndicator.classList.toggle("hidden-panel", !show);
+            if (show) {
+                messages.scrollTop = messages.scrollHeight;
+            }
         }
 
         async function loadConfigStatus() {
@@ -141,32 +317,14 @@
                 }
 
                 if (data.openaiConfigured) {
-                    chatStatusBadge.textContent = data.chatModel + " ready";
+                    chatStatusBadge.textContent = (data.aiProvider || "ai") + " | " + data.chatModel;
                 } else {
                     chatStatusBadge.textContent = "Setup needed";
-                    setStatus("Open Setup and add your OpenAI API key to enable real chat.", "error-text");
+                    setStatus("Open Setup and add a working AI API key to enable live chat.", "error-text");
                 }
             } catch (error) {
                 setStatus("Could not read backend setup status.", "error-text");
             }
-        }
-
-        function appendMessage(role, text) {
-            const row = document.createElement("div");
-            row.className = "message-row " + (role === "user" ? "user-row" : "ai-row");
-
-            const avatar = document.createElement("div");
-            avatar.className = "message-avatar";
-            avatar.textContent = role === "user" ? "You" : "AI";
-
-            const bubble = document.createElement("div");
-            bubble.className = "message-bubble " + (role === "user" ? "user-message" : "ai-message");
-            bubble.textContent = text;
-
-            row.appendChild(avatar);
-            row.appendChild(bubble);
-            messages.appendChild(row);
-            messages.scrollTop = messages.scrollHeight;
         }
 
         async function getAiReply() {
@@ -185,34 +343,29 @@
             if (!response.ok) {
                 throw new Error(data.details || data.message || "Chat request failed.");
             }
-            return data.answer;
+            return data;
         }
 
         async function submitPrompt(text) {
             const cleanText = text.trim();
-
             if (!cleanText) {
                 return;
             }
 
-            appendMessage("user", cleanText);
-            conversation.push({
-                role: "user",
-                content: cleanText
-            });
+            appendMessage("user", cleanText, true);
             input.value = "";
+            autoResize();
             setStatus("Thinking...", "muted-text");
+            showTyping(true);
 
             try {
-                const answer = await getAiReply();
-                appendMessage("ai", answer);
-                conversation.push({
-                    role: "assistant",
-                    content: answer
-                });
-                setStatus("", "");
+                const data = await getAiReply();
+                showTyping(false);
+                appendMessage("assistant", data.answer, true);
+                setStatus(data.notice || "", data.notice ? "muted-text" : "");
             } catch (error) {
-                appendMessage("ai", "I could not reach the real AI service right now.");
+                showTyping(false);
+                appendMessage("assistant", "I could not reach the real AI service right now. You can check setup or try again in a moment.", true);
                 setStatus(error.message, "error-text");
             }
         }
@@ -222,14 +375,50 @@
             await submitPrompt(input.value);
         });
 
+        input.addEventListener("input", autoResize);
+        input.addEventListener("keydown", function(event) {
+            if (event.key === "Enter" && !event.shiftKey) {
+                event.preventDefault();
+                form.requestSubmit();
+            }
+        });
+
         promptButtons.forEach(function(button) {
             button.addEventListener("click", async function() {
                 input.value = button.textContent;
+                autoResize();
                 await submitPrompt(button.textContent);
             });
         });
 
+        heroQueryButtons.forEach(function(button) {
+            button.addEventListener("click", async function() {
+                const prompt = button.dataset.prompt || "";
+                input.value = prompt;
+                autoResize();
+                await submitPrompt(prompt);
+            });
+        });
+
+        document.getElementById("newChatButton").addEventListener("click", function() {
+            createNewSession();
+            syncConversationFromSession();
+            renderConversation();
+            renderHistory();
+            setStatus("Started a new chat.", "success-text");
+        });
+
+        document.getElementById("clearInputButton").addEventListener("click", function() {
+            input.value = "";
+            autoResize();
+            input.focus();
+        });
+
+        syncConversationFromSession();
+        renderConversation();
+        renderHistory();
         loadConfigStatus();
+        autoResize();
     </script>
 </body>
 </html>

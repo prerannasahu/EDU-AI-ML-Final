@@ -23,7 +23,7 @@
             <div class="section-heading">
                 <span class="eyebrow">ML syllabus</span>
                 <h1 id="syllabusHeading">ML syllabus</h1>
-                <p id="syllabusSubtext">Default track plus custom option.</p>
+                <p id="syllabusSubtext">Open each topic to study full notes inside the app.</p>
             </div>
 
             <div class="syllabus-toolbar">
@@ -31,7 +31,16 @@
                     <span class="hero-badge" id="currentLevelBadge">UG</span>
                     <span class="hero-badge" id="modeBadge">Default</span>
                 </div>
-                <div class="input-inline toolbar-inline">
+                <div class="syllabus-level-shell">
+                    <p class="current-level-label">Current level selection</p>
+                    <div class="level-choice-grid visible-level-grid">
+                        <button class="level-choice-btn active-level-choice" type="button" data-level="UG">UG</button>
+                        <button class="level-choice-btn" type="button" data-level="PG">PG</button>
+                        <button class="level-choice-btn" type="button" data-level="BTech">BTech</button>
+                        <button class="level-choice-btn" type="button" data-level="MTech">MTech</button>
+                    </div>
+                </div>
+                <div class="input-inline toolbar-inline hidden-panel" aria-hidden="true">
                     <select id="levelSwitcher">
                         <option>UG</option>
                         <option>PG</option>
@@ -85,6 +94,7 @@
         </section>
     </div>
 
+    <script src="assets/js/auth.js"></script>
     <script>
         const savedStudent = localStorage.getItem("eduAiStudent");
         const syllabusGrid = document.getElementById("syllabusGrid");
@@ -94,6 +104,7 @@
         const modeBadge = document.getElementById("modeBadge");
         const levelSwitcher = document.getElementById("levelSwitcher");
         const loadLevelButton = document.getElementById("loadLevelButton");
+        const levelButtons = document.querySelectorAll(".level-choice-btn");
         const customTitle = document.getElementById("custom-title");
         const customSyllabus = document.getElementById("custom-syllabus");
         const saveSyllabusButton = document.getElementById("saveSyllabusButton");
@@ -115,6 +126,14 @@
 
         levelSwitcher.value = currentLevel;
 
+        function syncLevelButtons(level) {
+            levelButtons.forEach(function(button) {
+                button.classList.toggle("active-level-choice", button.dataset.level === level);
+            });
+        }
+
+        syncLevelButtons(currentLevel);
+
         function setStatus(message, tone) {
             syllabusStatus.textContent = message;
             syllabusStatus.className = "status-text" + (tone ? " " + tone : "");
@@ -125,13 +144,35 @@
 
             modules.forEach(function(module) {
                 const card = document.createElement("article");
-                card.className = "feature-card";
+                card.className = "feature-card syllabus-module-card";
+
+                const metaRow = document.createElement("div");
+                metaRow.className = "module-meta-row";
+
+                const sequenceBadge = document.createElement("span");
+                sequenceBadge.className = "hero-badge";
+                sequenceBadge.textContent = "Module " + module.sequence;
+
+                const weekBadge = document.createElement("span");
+                weekBadge.className = "hero-badge";
+                weekBadge.textContent = module.weeks || "Planned";
+
+                metaRow.appendChild(sequenceBadge);
+                metaRow.appendChild(weekBadge);
 
                 const title = document.createElement("h3");
                 title.textContent = module.title;
 
                 const summary = document.createElement("p");
                 summary.textContent = module.summary;
+
+                const goalLabel = document.createElement("p");
+                goalLabel.className = "notes-label";
+                goalLabel.textContent = "Module goal";
+
+                const goalText = document.createElement("p");
+                goalText.className = "module-goal";
+                goalText.textContent = module.goal || "";
 
                 const list = document.createElement("ul");
                 list.className = "topic-list";
@@ -149,7 +190,7 @@
 
                 const notesLabel = document.createElement("p");
                 notesLabel.className = "notes-label";
-                notesLabel.textContent = "Study notes";
+                notesLabel.textContent = "Module guide";
 
                 const notesList = document.createElement("ul");
                 notesList.className = "note-list";
@@ -160,11 +201,29 @@
                     notesList.appendChild(item);
                 });
 
+                const outcomesLabel = document.createElement("p");
+                outcomesLabel.className = "notes-label";
+                outcomesLabel.textContent = "Learning outcomes";
+
+                const outcomesList = document.createElement("ul");
+                outcomesList.className = "note-list";
+
+                (module.outcomes || []).forEach(function(point) {
+                    const item = document.createElement("li");
+                    item.textContent = point;
+                    outcomesList.appendChild(item);
+                });
+
+                card.appendChild(metaRow);
                 card.appendChild(title);
                 card.appendChild(summary);
+                card.appendChild(goalLabel);
+                card.appendChild(goalText);
                 card.appendChild(list);
                 card.appendChild(notesLabel);
                 card.appendChild(notesList);
+                card.appendChild(outcomesLabel);
+                card.appendChild(outcomesList);
                 syllabusGrid.appendChild(card);
             });
         }
@@ -172,9 +231,12 @@
         function renderSyllabus(syllabus) {
             currentLevel = syllabus.level;
             levelSwitcher.value = syllabus.level;
+            syncLevelButtons(syllabus.level);
             currentLevelBadge.textContent = syllabus.level;
             syllabusHeading.textContent = syllabus.level + " ML syllabus";
-            syllabusSubtext.textContent = syllabus.usingCustom ? "Custom syllabus active." : "Default syllabus active.";
+            syllabusSubtext.textContent = syllabus.usingCustom
+                ? "Custom syllabus active. Open each topic to study inside the app."
+                : "Default syllabus active. Open each topic to study full notes inside the app.";
             modeBadge.textContent = syllabus.usingCustom ? "Custom" : "Default";
             customTitle.value = syllabus.customTitle || "";
             customSyllabus.value = syllabus.customText || "";
@@ -192,6 +254,21 @@
 
             renderSyllabus(data.syllabus);
         }
+
+        levelButtons.forEach(function(button) {
+            button.addEventListener("click", async function() {
+                const level = button.dataset.level;
+                levelSwitcher.value = level;
+                syncLevelButtons(level);
+                setStatus("Loading syllabus...", "muted-text");
+                try {
+                    await fetchSyllabus(level);
+                    setStatus("", "");
+                } catch (error) {
+                    setStatus(error.message, "error-text");
+                }
+            });
+        });
 
         loadLevelButton.addEventListener("click", async function() {
             setStatus("Loading syllabus...", "muted-text");
