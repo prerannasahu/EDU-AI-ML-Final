@@ -4916,8 +4916,16 @@ class EduAIHandler(BaseHTTPRequestHandler):
 
 def run() -> None:
     os.chdir(PROJECT_ROOT)
-    server = ThreadingHTTPServer(("127.0.0.1", 8000), EduAIHandler)
-    print("Edu AI ML is running at http://127.0.0.1:8000")
+    host = os.getenv("EDU_AI_BIND_HOST", "")
+    port_text = os.getenv("PORT", "").strip() or os.getenv("EDU_AI_PORT", "8000").strip()
+    port = int(port_text or "8000")
+
+    if not host:
+        host = "0.0.0.0" if os.getenv("PORT") else "127.0.0.1"
+
+    server = ThreadingHTTPServer((host, port), EduAIHandler)
+    display_host = "127.0.0.1" if host == "0.0.0.0" else host
+    print(f"Edu AI ML is running at http://{display_host}:{port}")
     server.serve_forever()
 
 
